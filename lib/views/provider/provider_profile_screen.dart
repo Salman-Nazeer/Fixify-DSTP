@@ -132,13 +132,13 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                             : CircleAvatar(
                                 radius: 30 * scale,
                                 backgroundColor: AppColors.mint,
-                                child: IconButton(
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  icon: const Icon(Icons.camera_alt_outlined),
-                                  iconSize: 22 * scale,
-                                  color: AppColors.primaryDark,
-                                  onPressed: _pickProfileImage,
+                                child: GestureDetector(
+                                  onTap: _pickProfileImage,
+                                  child: Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 22 * scale,
+                                    color: AppColors.primaryDark,
+                                  ),
                                 ),
                               ),
 

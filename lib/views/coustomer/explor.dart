@@ -20,8 +20,6 @@ class ExploreServicesScreen extends StatelessWidget {
     final secondaryTextColor = AppTheme.secondaryTextColor(context);
     final surfaceColor = AppTheme.surfaceColor(context);
 
-    
-
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor(context),
       appBar: AppBar(
@@ -82,14 +80,16 @@ class ExploreServicesScreen extends StatelessWidget {
                     fontSize: 13,
                     color: AppTheme.hintColor(context),
                   ),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: AppColors.primaryDark,
-                    size: 20,
-                  ),
-                  prefixIconConstraints: const BoxConstraints(
-                    minWidth: 46,
-                    minHeight: 48,
+                  prefixIcon: const SizedBox(
+                    width: 46,
+                    height: 48,
+                    child: Center(
+                      child: Icon(
+                        Icons.search_rounded,
+                        color: AppColors.primaryDark,
+                        size: 20,
+                      ),
+                    ),
                   ),
                   filled: true,
                   fillColor: surfaceColor,
@@ -185,7 +185,6 @@ class ExploreServicesScreen extends StatelessWidget {
                         BoxShadow(
                           color: AppColors.secondary.withValues(alpha: 0.035),
                           blurRadius: 16,
-                          offset: const Offset(0, 5),
                         ),
                       ],
                     ),

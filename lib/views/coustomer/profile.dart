@@ -83,26 +83,15 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                             : CircleAvatar(
                                 radius: 30 * scale,
                                 backgroundColor: AppColors.mint,
-                                child: IconButton(
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                  icon: const Icon(Icons.camera_alt_outlined),
-                                  iconSize: 22 * scale,
-                                  color: AppColors.primaryDark,
-                                  onPressed: pickProfileImage,
+                                child: GestureDetector(
+                                  onTap: pickProfileImage,
+                                  child: Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 22 * scale,
+                                    color: AppColors.primaryDark,
+                                  ),
                                 ),
                               ),
-
-                        // PROFILE IMAGE
-                        // CircleAvatar(
-                        //   radius: 30 * scale,
-                        //   backgroundColor: AppColors.mint,
-                        //   child: Icon(
-                        //     Icons.person_outline,
-                        //     size: 34 * scale,
-                        //     color: AppColors.primaryDark,
-                        //   ),
-                        // ),
                         SizedBox(width: 12 * scale),
 
                         // CUSTOMER INFORMATION

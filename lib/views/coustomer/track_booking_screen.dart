@@ -45,8 +45,8 @@ class TrackBookingScreen extends StatelessWidget {
       // ---------------- MAIN BODY ----------------
       body: SingleChildScrollView(
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 540),
+          child: SizedBox(
+            width: width < 540 ? width : 540,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,

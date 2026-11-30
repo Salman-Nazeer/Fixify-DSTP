@@ -103,14 +103,16 @@ class DashboardScreen extends StatelessWidget {
                       fontSize: 13,
                       color: AppTheme.hintColor(context),
                     ),
-                    prefixIcon: const Icon(
-                      Icons.search_rounded,
-                      color: AppColors.primaryDark,
-                      size: 20,
-                    ),
-                    prefixIconConstraints: const BoxConstraints(
-                      minWidth: 44,
-                      minHeight: 46,
+                    prefixIcon: const SizedBox(
+                      width: 44,
+                      height: 46,
+                      child: Center(
+                        child: Icon(
+                          Icons.search_rounded,
+                          color: AppColors.primaryDark,
+                          size: 20,
+                        ),
+                      ),
                     ),
                     filled: true,
                     fillColor: surfaceColor,

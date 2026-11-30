@@ -55,8 +55,8 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 540),
+          child: SizedBox(
+            width: width < 540 ? width : 540,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
@@ -132,23 +132,25 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       for (var index = 0; index < 5; index++)
-                        IconButton(
-                          onPressed: () {
+                        InkWell(
+                          onTap: () {
                             setState(() {
                               selectedRating = index + 1;
                             });
                           },
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 42,
-                            minHeight: 42,
-                          ),
-                          icon: Icon(
-                            index < selectedRating
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
-                            size: isSmall ? 31 : 35,
-                            color: accentColor,
+                          customBorder: const CircleBorder(),
+                          child: SizedBox(
+                            width: 42,
+                            height: 42,
+                            child: Center(
+                              child: Icon(
+                                index < selectedRating
+                                    ? Icons.star_rounded
+                                    : Icons.star_outline_rounded,
+                                size: isSmall ? 31 : 35,
+                                color: accentColor,
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -378,8 +380,10 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
               17,
             ),
             child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
+              child: SizedBox(
+                width: width - 2 * horizontalPadding < 540
+                    ? width - 2 * horizontalPadding
+                    : 540,
                 child: SizedBox(
                   width: double.infinity,
                   height: 52,
