@@ -1,7 +1,7 @@
 import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
-import 'package:fixify/controllers/mybooking_controller.dart';
+import 'package:fixify/controllers/coustommer_controller/mybooking_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:fixify/views/coustomer/track_booking_screen.dart';
 import 'package:flutter/material.dart';
@@ -370,10 +370,13 @@ class _BookingsScreenState extends State<BookingsScreen> {
                   height: 52 * scale,
                   child: ElevatedButton(
                     onPressed: () {
-                      bookingController.bookService(
+                      final isValid = bookingController.bookService(
                         problem: _problemController.text,
                         address: _addressController.text,
                       );
+                      if (isValid) {
+                        Get.to(() => const TrackBookingScreen());
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryDark,

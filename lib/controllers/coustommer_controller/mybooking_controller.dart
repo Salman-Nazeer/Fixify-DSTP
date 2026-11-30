@@ -1,13 +1,20 @@
-import 'package:fixify/constant/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class BookingController extends GetxController {
   final weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  Rx<DateTime> selectedDate = DateTime.now().obs;
+  Rx<DateTime> selectedDate = DateUtils.dateOnly(DateTime.now()).obs;
 
   Rx<TimeOfDay> selectedTime = TimeOfDay.now().obs;
+
+  String get displayTime {
+    final time = selectedTime.value;
+    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+    return '$hour:$minute $period';
+  }
 
   // Change selected date
   void changeDate(DateTime date) {
@@ -20,13 +27,13 @@ class BookingController extends GetxController {
 
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: selectedDate.value,
       firstDate: today,
       lastDate: DateTime(today.year + 1, 12, 31),
     );
 
     if (pickedDate != null) {
-      selectedDate.value = pickedDate;
+      selectedDate.value = DateUtils.dateOnly(pickedDate);
     }
   }
 
@@ -43,23 +50,17 @@ class BookingController extends GetxController {
   }
 
   // Booking validation
-  void bookService({required String problem, required String address}) {
+  bool bookService({required String problem, required String address}) {
     if (problem.trim().isEmpty) {
       Get.snackbar('Error', 'Please describe your problem');
-      return;
+      return false;
     }
 
     if (address.trim().isEmpty) {
       Get.snackbar('Error', 'Please enter your address');
-      return;
+      return false;
     }
 
-    Get.snackbar(
-      'Booking Details Ready',
-      'Your booking details are valid.',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.primaryDark,
-      colorText: AppColors.white,
-    );
+    return true;
   }
 }

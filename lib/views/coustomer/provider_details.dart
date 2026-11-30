@@ -16,8 +16,6 @@ class ProviderDetailsScreen extends StatelessWidget {
 
     final services = [
       {'name': 'Tap & leak repair'},
-      {'name': 'Drain cleaning'},
-      {'name': 'Bathroom fittings'},
     ];
 
     return Scaffold(
@@ -200,37 +198,37 @@ class ProviderDetailsScreen extends StatelessWidget {
                     Column(
                       children: [
                         for (var index = 0; index < services.length; index++)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            bottom: index == services.length - 1 ? 0 : 8,
-                          ),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 13,
-                              vertical: 13,
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: index == services.length - 1 ? 0 : 8,
                             ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceColor(context),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    services[index]['name']!,
-                                    style: TextStyle(
-                                      fontFamily: AppFonts.bodyFont,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: textColor,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 13,
+                                vertical: 13,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.surfaceColor(context),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      services[index]['name']!,
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.bodyFont,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        color: textColor,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
 

@@ -312,7 +312,8 @@ void showAppearanceDialog(BuildContext context) {
                   ? const Icon(Icons.check, color: AppColors.primary)
                   : null,
               onTap: () {
-                Navigator.pop(context);
+                Get.back();
+                // Navigator.pop(context);
                 themeController.toggleTheme(false);
               },
             ),
@@ -323,7 +324,8 @@ void showAppearanceDialog(BuildContext context) {
                   ? const Icon(Icons.check, color: AppColors.primary)
                   : null,
               onTap: () {
-                Navigator.pop(context);
+                Get.back();
+                // Navigator.pop(context);
                 themeController.toggleTheme(true);
               },
             ),

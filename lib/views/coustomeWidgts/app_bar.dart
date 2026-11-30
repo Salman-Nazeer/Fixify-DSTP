@@ -2,6 +2,7 @@ import 'package:fixify/app/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
+import 'package:get/get.dart';
 
 AppBar customAppBar(
   BuildContext context, {
@@ -18,7 +19,8 @@ AppBar customAppBar(
     leading: showBackButton
         ? IconButton(
             onPressed: () {
-              Navigator.maybePop(context);
+              Get.back();
+              // Navigator.maybePop(context);
             },
             icon: Icon(
               Icons.arrow_back_ios_outlined,

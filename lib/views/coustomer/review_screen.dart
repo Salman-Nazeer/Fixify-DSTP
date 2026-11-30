@@ -1,8 +1,10 @@
 import 'package:fixify/app/app_theme.dart';
+import 'package:fixify/controllers/coustommer_controller/trackbooking_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
+import 'package:get/get.dart';
 
 class RateYourServiceScreen extends StatefulWidget {
   const RateYourServiceScreen({super.key});
@@ -123,13 +125,6 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
 
                   const SizedBox(height: 4),
 
-                  // Text(
-                  //   'Booking #KM2048 · 19 Nov',
-                  //   style: TextStyle(
-                  //     fontSize: isSmall ? 11 : 12,
-                  //     color: AppColors.lightTextSecondary,
-                  //   ),
-                  // ),
                   const SizedBox(height: 30),
 
                   // ---------------- STAR RATING ----------------
@@ -137,25 +132,25 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       for (var index = 0; index < 5; index++)
-                      IconButton(
-                        onPressed: () {
-                          setState(() {
-                            selectedRating = index + 1;
-                          });
-                        },
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 42,
-                          minHeight: 42,
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              selectedRating = index + 1;
+                            });
+                          },
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 42,
+                            minHeight: 42,
+                          ),
+                          icon: Icon(
+                            index < selectedRating
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            size: isSmall ? 31 : 35,
+                            color: accentColor,
+                          ),
                         ),
-                        icon: Icon(
-                          index < selectedRating
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          size: isSmall ? 31 : 35,
-                          color: accentColor,
-                        ),
-                      ),
                     ],
                   ),
 
@@ -231,7 +226,7 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                                 color: selectedTags.contains('On time')
                                     ? AppColors.primaryDark
                                     : textColor,
-                              ),  
+                              ),
                             ),
                           ),
                         ),
@@ -390,7 +385,7 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                   height: 52,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Connect your review submission API here.
+                      Get.find<TrackBookingController>().submitReview();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryDark,

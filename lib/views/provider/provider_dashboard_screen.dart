@@ -269,20 +269,6 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                       color: textPrimary,
                     ),
                   ),
-
-                  // TextButton(
-                  //   onPressed: () {
-                  //     // Navigate to all jobs
-                  //   },
-                  //   child: Text(
-                  //     "View all",
-                  //     style: TextStyle(
-                  //       fontSize: 12,
-                  //       fontWeight: FontWeight.w600,
-                  //       color: actionColor,
-                  //     ),
-                  //   ),
-                  // ),
                 ],
               ),
 

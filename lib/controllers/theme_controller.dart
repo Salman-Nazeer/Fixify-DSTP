@@ -8,6 +8,4 @@ class ThemeController extends GetxController {
     isDarkMode.value = value;
     Get.changeThemeMode(value ? ThemeMode.dark : ThemeMode.light);
   }
-
-
 }

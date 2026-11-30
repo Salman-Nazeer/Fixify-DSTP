@@ -58,7 +58,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     ? const Icon(Icons.check, color: AppColors.primary)
                     : null,
                 onTap: () {
-                  Navigator.pop(context);
+                  Get.back();
+                  // Navigator.pop(context);
                   _themeController.toggleTheme(false);
                 },
               ),
@@ -69,7 +70,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     ? const Icon(Icons.check, color: AppColors.primary)
                     : null,
                 onTap: () {
-                  Navigator.pop(context);
+                  Get.back();
+                  // Navigator.pop(context);
                   _themeController.toggleTheme(true);
                 },
               ),

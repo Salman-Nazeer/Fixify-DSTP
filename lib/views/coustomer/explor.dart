@@ -1,9 +1,12 @@
 import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
+import 'package:fixify/controllers/coustommer_controller/explore_controller.dart';
 import 'package:fixify/views/coustomer/provider_details.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+final exploreController = Get.find<ExploreController>();
 
 class ExploreServicesScreen extends StatelessWidget {
   const ExploreServicesScreen({super.key});
@@ -17,53 +20,7 @@ class ExploreServicesScreen extends StatelessWidget {
     final secondaryTextColor = AppTheme.secondaryTextColor(context);
     final surfaceColor = AppTheme.surfaceColor(context);
 
-    final List<Map<String, String>> providers = [
-      {
-        'name': 'Greenline Plumbing',
-        'rating': '4.9 (128)',
-        'availability': 'Available today',
-      },
-      {
-        'name': 'QuickFix Home Care',
-        'rating': '4.8 (96)',
-        'availability': 'Available today',
-      },
-      {
-        'name': 'Urban Pipe Works',
-        'rating': '4.7 (84)',
-        'availability': 'Next slot 2 pm',
-      },
-      {
-        'name': 'QuickFix Home Care',
-        'rating': '4.8 (96)',
-        'availability': 'Available today',
-      },
-      {
-        'name': 'Urban Pipe Works',
-        'rating': '4.7 (84)',
-        'availability': 'Next slot 2 pm',
-      },
-      {
-        'name': 'QuickFix Home Care',
-        'rating': '4.8 (96)',
-        'availability': 'Available today',
-      },
-      {
-        'name': 'Urban Pipe Works',
-        'rating': '4.7 (84)',
-        'availability': 'Next slot 2 pm',
-      },
-      {
-        'name': 'QuickFix Home Care',
-        'rating': '4.8 (96)',
-        'availability': 'Available today',
-      },
-      {
-        'name': 'Urban Pipe Works',
-        'rating': '4.7 (84)',
-        'availability': 'Next slot 2 pm',
-      },
-    ];
+    
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor(context),
@@ -161,7 +118,7 @@ class ExploreServicesScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${providers.length} trusted plumbers',
+                    '${exploreController.providers.length} trusted plumbers',
                     style: TextStyle(
                       fontFamily: AppFonts.headingFont,
                       fontSize: 16,
@@ -209,9 +166,9 @@ class ExploreServicesScreen extends StatelessWidget {
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: providers.length,
+              itemCount: exploreController.providers.length,
               itemBuilder: (context, index) {
-                final provider = providers[index];
+                final provider = exploreController.providers[index];
                 final isAvailableToday =
                     provider['availability'] == 'Available today';
 
