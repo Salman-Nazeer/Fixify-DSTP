@@ -4,7 +4,6 @@ import 'package:fixify/controllers/auth_controller.dart';
 import 'package:fixify/views/authentication/forgot_screen.dart';
 import 'package:fixify/views/authentication/role_decide.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
-import 'package:fixify/views/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -15,7 +14,7 @@ class LogIn extends StatefulWidget {
   State<LogIn> createState() => _LogInState();
 }
 
-final AuthController controller = Get.find<AuthController>();
+final AuthController authController = Get.find<AuthController>();
 
 class _LogInState extends State<LogIn> {
   final TextEditingController _emailController = TextEditingController();
@@ -65,16 +64,6 @@ class _LogInState extends State<LogIn> {
                 ),
               ),
               const SizedBox(height: 12),
-              Obx(
-                () => Text(
-                  'Sign in to continue as ${controller.selectedRole.value.toLowerCase()}.',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 14,
-                    color: AppColors.lightTextSecondary,
-                  ),
-                ),
-              ),
               const SizedBox(height: 28),
               Text(
                 'Email or phone number',
@@ -196,7 +185,14 @@ class _LogInState extends State<LogIn> {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: () => Get.offAll(() => const Navbar()),
+                  onPressed: authController.isLoading.value
+                      ? null
+                      : () {
+                          authController.logIn(
+                            emailAddress: _emailController.text.trim(),
+                            password: _passwordController.text.trim(),
+                          );
+                        },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryDark,
                     foregroundColor: AppColors.white,

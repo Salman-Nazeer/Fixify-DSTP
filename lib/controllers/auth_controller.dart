@@ -1,4 +1,9 @@
+import 'dart:convert';
+
+import 'package:fixify/constant/api_constant.dart';
+import 'package:fixify/controllers/api_controller.dart';
 import 'package:fixify/views/authentication/log_in.dart';
+import 'package:fixify/views/nav_bar.dart';
 import 'package:fixify/views/provider/become_provider_screen.dart';
 import 'package:get/get.dart';
 
@@ -14,14 +19,6 @@ class AuthController extends GetxController {
     isObscured.value = !isObscured.value;
   }
 
-  // Map<String, dynamic> logInResponse = {};
-  // RxBool isObscured = true.obs;
-  // RxBool isLoading = false.obs;
-
-  // void changeObscured() {
-  //   isObscured.value = !isObscured.value;
-  // }
-
   @override
   void onReady() {
     screenLoader();
@@ -29,35 +26,42 @@ class AuthController extends GetxController {
     super.onReady();
   }
 
-  // Log In Screen
-  // Future<void> logIn({
-  //   required String emailAddress,
-  //   required String password,
-  // }) async {
-  //   isLoading.value = true;
-  //   update();
+  //  ************************** Log In Screen
+  Map<String, dynamic> logInResponse = {};
+  RxBool isLoading = false.obs;
 
-  //   var myBody = {'email': emailAddress, 'password': password};
+  Future<void> logIn({
+    required String emailAddress,
+    required String password,
+  }) async {
+    isLoading.value = true;
+    update();
 
-  //   var response = await ApiController().post(
-  //     url: ApiConstant.logInApi,
-  //     body: myBody,
-  //   );
+    print('Email: $emailAddress, Password: $password');
 
-  //   if (response.$1 == 201 || response.$1 == 200) {
-  //     logInResponse = jsonDecode(response.$2);
-  //     String token = logInResponse['token'];
-  //     ApiController().saveToken(token: token);
-  //     Get.snackbar("Welcome To", "${logInResponse["user"]["name"]}");
-  //     Get.offAll(() => Navbar());
-  //     isLoading.value = false;
-  //   } else {
-  //     var loginRespose = jsonDecode(response.$2);
-  //     Get.snackbar("Error", "${loginRespose['message'] ?? 'Login failed'}");
-  //     isLoading.value = false;
-  //     // update();
-  //   }
-  // }
+    var myBody = {'email': emailAddress, 'password': password};
+
+    var response = await ApiController().post(
+      url: ApiConstant.login,
+      body: myBody,
+    );
+
+    if (response.$1 == 201 || response.$1 == 200) {
+      logInResponse = jsonDecode(response.$2);
+      print('logInResponse: $logInResponse');
+      print('logInResponseTOKEN21: ${logInResponse['token']}');
+      String token = logInResponse['token'];
+      print('token: $token');
+      ApiController().saveToken(token: token);
+      // Get.snackbar("Welcome To", "${logInResponse["user"]["name"]}");
+      Get.offAll(() => Navbar());
+      isLoading.value = false;
+    } else {
+      var loginRespose = jsonDecode(response.$2);
+      Get.snackbar("Error", "${loginRespose['message'] ?? 'Login failed'}");
+      isLoading.value = false;
+    }
+  }
 
   // // Sign Up Screen
   void signUp() {

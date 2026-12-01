@@ -6,7 +6,7 @@ import 'package:fixify/views/coustomer/provider_details.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-final exploreController = Get.find<ExploreController>();
+final exploreController = Get.put(ExploreController());
 
 class ExploreServicesScreen extends StatelessWidget {
   const ExploreServicesScreen({super.key});
