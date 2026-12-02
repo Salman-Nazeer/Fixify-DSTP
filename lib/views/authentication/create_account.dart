@@ -323,7 +323,13 @@ class _CreateAccountState extends State<CreateAccount> {
                   height: 52 * scale,
                   child: ElevatedButton(
                     onPressed: () {
-                      controller.signUp();
+                      controller.signUp(
+                        email: _emailController.text,
+                        name: _nameController.text,
+                        password: _passwordController.text,
+                        phoneno: _phoneController.text,
+                        role: controller.selectedRole.value
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryDark,

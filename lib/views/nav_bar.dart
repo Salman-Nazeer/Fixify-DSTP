@@ -94,11 +94,6 @@ class _NavbarState extends State<Navbar> {
               activeIcon: Icon(Icons.home_rounded),
               label: 'Home',
             ),
-            // BottomNavigationBarItem(
-            //   icon: Icon(Icons.grid_view_outlined),
-            //   activeIcon: Icon(Icons.grid_view_rounded),
-            //   label: 'Explore',
-            // ),
             authController.selectedRole.value == 'Customer'
                 ? BottomNavigationBarItem(
                     icon: Icon(Icons.grid_view_outlined),
@@ -110,11 +105,6 @@ class _NavbarState extends State<Navbar> {
                     activeIcon: Icon(Icons.calendar_today_rounded),
                     label: 'Bookings',
                   ),
-            // BottomNavigationBarItem(
-            //   icon: Icon(Icons.calendar_today_outlined),
-            //   activeIcon: Icon(Icons.calendar_today_rounded),
-            //   label: 'Bookings',
-            // ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_outline_rounded),
               activeIcon: Icon(Icons.person_rounded),

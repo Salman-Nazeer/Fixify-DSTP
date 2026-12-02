@@ -1,7 +1,11 @@
+import 'package:fixify/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/app/app_theme.dart';
+import 'package:get/get.dart';
+
+final AuthController authController = Get.find<AuthController>();
 
 class ProviderDashboardScreen extends StatefulWidget {
   const ProviderDashboardScreen({super.key});
@@ -136,7 +140,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
               // GREETING SECTION
               // ==============================
               Text(
-                "Good morning, Hadi",
+                "Good morning, ${(authController.logInResponse['user']?['name'] ?? 'Guest').toUpperCase()}",
                 style: TextStyle(
                   fontFamily: AppFonts.headingFont,
                   fontSize: 24,
