@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:fixify/controllers/auth_controller.dart';
 import 'package:fixify/controllers/theme_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 final themeController = Get.find<ThemeController>();
+final authController = Get.find<AuthController>();
 
 final List<Map<String, dynamic>> settingsItems = [
   {'icon': Icons.dark_mode_outlined, 'title': 'Appearance'},
@@ -100,7 +102,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Ahmed Khan',
+                                '${(authController.logInResponse['user']?['name']).toUpperCase()}',
                                 style: AppFonts.titleLarge.copyWith(
                                   color: AppColors.white,
                                 ),
@@ -109,7 +111,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                               const SizedBox(height: 4),
 
                               Text(
-                                'ahmed@email.com',
+                                '${(authController.logInResponse['user']?['email'])}',
                                 style: AppFonts.bodySmall.copyWith(
                                   color: AppColors.mint,
                                 ),
@@ -232,8 +234,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
 
               // LOGOUT BUTTON
               GestureDetector(
-                onTap: () {},
-
+                onTap: authController.logOut,
                 child: Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(vertical: 14 * scale),

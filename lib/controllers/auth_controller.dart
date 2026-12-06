@@ -4,6 +4,7 @@ import 'package:fixify/constant/api_constant.dart';
 import 'package:fixify/controllers/api_controller.dart';
 import 'package:fixify/views/authentication/log_in.dart';
 import 'package:fixify/views/nav_bar.dart';
+import 'package:fixify/views/provider/become_provider_screen.dart';
 import 'package:get/get.dart';
 
 class AuthController extends GetxController {
@@ -100,6 +101,7 @@ class AuthController extends GetxController {
       Get.snackbar("Error", "Password must be at least 8 characters");
       return;
     }
+
     isLoading.value = true;
 
     try {
@@ -117,9 +119,36 @@ class AuthController extends GetxController {
       );
 
       if (response.$1 == 201 || response.$1 == 200) {
+        logInResponse = jsonDecode(response.$2);
+
+        String token = logInResponse['token'];
+        String userRole = logInResponse['user']['role'];
+
+        // Check role
+        if (userRole == 'customer') {
+          selectRole('Customer');
+        } else if (userRole == 'provider') {
+          selectRole('Service Provider');
+        } else {
+          Get.snackbar("Error", "Unsupported user role");
+          return;
+        }
+
+        // Save tokens
+        await ApiController().saveToken(token: token);
+
+        await ApiController().saveRefreshToken(
+          token: logInResponse['refreshToken'],
+        );
+
         Get.snackbar("Welcome", "Your Account Is Registered");
 
-        Get.offAll(() => LogIn());
+        // Navigate according to role
+        if (userRole == 'customer') {
+          Get.offAll(() => const Navbar());
+        } else if (userRole == 'provider') {
+          Get.offAll(() => const BecomeProviderScreen());
+        }
       } else {
         var signUpResponse = jsonDecode(response.$2);
 
@@ -127,6 +156,44 @@ class AuthController extends GetxController {
           "Error",
           "${signUpResponse['message'] ?? 'Registration failed'}",
         );
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Something went wrong");
+    } finally {
+      isLoading.value = false;
+      update();
+    }
+  }
+
+  //**************************** */ Logout Screen
+  Future<void> logOut() async {
+    isLoading.value = true;
+
+    try {
+      String refreshToken = await ApiController().reteriveToken();
+
+      if (refreshToken.isEmpty) {
+        Get.snackbar("Error", "Refresh token not found");
+        return;
+      }
+
+      var myBody = {'refreshToken': refreshToken};
+
+      var response = await ApiController().post(
+        url: ApiConstant.logout,
+        body: myBody,
+      );
+
+      if (response.$1 == 200) {
+        await ApiController().removeToken();
+
+        logInResponse.clear();
+
+        Get.offAll(() => const LogIn());
+
+        Get.snackbar("Success", "Logged out successfully");
+      } else {
+        Get.snackbar("Error", "Logout failed: ${response.$1}");
       }
     } catch (e) {
       Get.snackbar("Error", "Something went wrong");

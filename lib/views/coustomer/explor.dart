@@ -2,11 +2,13 @@ import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/controllers/coustommer_controller/explore_controller.dart';
+import 'package:fixify/controllers/coustommer_controller/provider_details_controller.dart';
 import 'package:fixify/views/coustomer/provider_details.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 final exploreController = Get.put(ExploreController());
+final providerDetailsController = Get.put(ProviderDetailsController());
 
 class ExploreServicesScreen extends StatelessWidget {
   const ExploreServicesScreen({super.key});
@@ -22,6 +24,8 @@ class ExploreServicesScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor(context),
+
+      // APP BAR
       appBar: AppBar(
         toolbarHeight: 76,
         backgroundColor: AppTheme.backgroundColor(context),
@@ -117,16 +121,19 @@ class ExploreServicesScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: Text(
-                    '${exploreController.providers.length} trusted plumbers',
-                    style: TextStyle(
-                      fontFamily: AppFonts.headingFont,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
+                  child: Obx(
+                    () => Text(
+                      '${exploreController.providers.length} available providers',
+                      style: TextStyle(
+                        fontFamily: AppFonts.headingFont,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
                     ),
                   ),
                 ),
+
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -137,7 +144,7 @@ class ExploreServicesScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'NEAR YOU',
+                    'AVAILABLE',
                     style: TextStyle(
                       fontFamily: AppFonts.bodyFont,
                       fontSize: 10,
@@ -150,9 +157,11 @@ class ExploreServicesScreen extends StatelessWidget {
                 ),
               ],
             ),
+
             const SizedBox(height: 5),
+
             Text(
-              'Sorted by recommended',
+              'Available service providers',
               style: TextStyle(
                 fontFamily: AppFonts.bodyFont,
                 fontSize: 12,
@@ -163,154 +172,226 @@ class ExploreServicesScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // PROVIDER CARDS LIST
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: exploreController.providers.length,
-              itemBuilder: (context, index) {
-                final provider = exploreController.providers[index];
-                final isAvailableToday =
-                    provider['availability'] == 'Available today';
+            Obx(() {
+              // Loading
+              if (exploreController.isLoading.value) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.primary),
+                );
+              }
 
-                return GestureDetector(
-                  onTap: () => Get.to(() => const ProviderDetailsScreen()),
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 14),
-                    padding: EdgeInsets.all(isSmallScreen ? 14 : 16),
-                    decoration: BoxDecoration(
-                      color: surfaceColor,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AppTheme.borderColor(context)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.secondary.withValues(alpha: 0.035),
-                          blurRadius: 16,
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: isDarkMode
-                                    ? AppColors.darkSurface
-                                    : AppColors.mint,
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: const Icon(
-                                Icons.handyman_outlined,
-                                color: AppColors.primaryDark,
-                                size: 23,
-                              ),
-                            ),
-                            const SizedBox(width: 13),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    provider['name']!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: AppFonts.headingFont,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: textColor,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.star_rounded,
-                                        size: 15,
-                                        color: AppColors.warning,
-                                      ),
-                                      const SizedBox(width: 3),
-                                      Text(
-                                        provider['rating']!,
-                                        style: TextStyle(
-                                          fontFamily: AppFonts.bodyFont,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w500,
-                                          color: textColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 15,
-                              color: AppTheme.hintColor(context),
-                            ),
-                          ],
-                        ),
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDarkMode
-                                    ? AppColors.darkSurface
-                                    : isAvailableToday
-                                    ? AppColors.successLight
-                                    : AppColors.mint,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isAvailableToday
-                                        ? Icons.check_circle_outline_rounded
-                                        : Icons.schedule_rounded,
-                                    size: 13,
-                                    color: isAvailableToday
-                                        ? AppColors.success
-                                        : isDarkMode
-                                        ? AppColors.primaryLight
-                                        : AppColors.primaryDark,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    provider['availability']!,
-                                    style: TextStyle(
-                                      fontFamily: AppFonts.bodyFont,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w500,
-                                      color: isAvailableToday
-                                          ? AppColors.success
-                                          : isDarkMode
-                                          ? AppColors.primaryLight
-                                          : AppColors.primaryDark,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+              // Empty list
+              if (exploreController.providers.isEmpty) {
+                return Center(
+                  child: Text(
+                    'No available providers found',
+                    style: TextStyle(
+                      fontFamily: AppFonts.bodyFont,
+                      fontSize: 14,
+                      color: secondaryTextColor,
                     ),
                   ),
                 );
-              },
-            ),
+              }
+
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: exploreController.providers.length,
+                itemBuilder: (context, index) {
+                  final provider = exploreController.providers[index];
+
+                  final isAvailableToday = provider['available'] == true;
+
+                  return GestureDetector(
+                    onTap: () {
+                      providerDetailsController.getProviderDetails(
+                        provider['_id'].toString(),
+                      );
+
+                      Get.to(() => const ProviderDetailsScreen());
+                    },
+
+                    child: Container(
+                      margin: const EdgeInsets.only(top: 14),
+                      padding: EdgeInsets.all(isSmallScreen ? 14 : 16),
+                      decoration: BoxDecoration(
+                        color: surfaceColor,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppTheme.borderColor(context),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.secondary.withValues(alpha: 0.035),
+                            blurRadius: 16,
+                          ),
+                        ],
+                      ),
+
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              // PROVIDER ICON
+                              Container(
+                                width: 50,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  color: isDarkMode
+                                      ? AppColors.darkSurface
+                                      : AppColors.mint,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: const Icon(
+                                  Icons.handyman_outlined,
+                                  color: AppColors.primaryDark,
+                                  size: 23,
+                                ),
+                              ),
+
+                              const SizedBox(width: 13),
+
+                              // PROVIDER DETAILS
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Business name
+                                    Text(
+                                      provider['name']?.toString() ?? '',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.headingFont,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: textColor,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 5),
+
+                                    // Service name
+                                    Text(
+                                      provider['service']?['name']
+                                              ?.toString() ??
+                                          '',
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.bodyFont,
+                                        fontSize: 12,
+                                        color: secondaryTextColor,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 4),
+
+                                    // Experience
+                                    Text(
+                                      provider['experience']?.toString() ?? '',
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.bodyFont,
+                                        fontSize: 11,
+                                        color: secondaryTextColor,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 5),
+
+                                    // Rating
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.star_rounded,
+                                          size: 15,
+                                          color: AppColors.warning,
+                                        ),
+
+                                        const SizedBox(width: 3),
+
+                                        Text(
+                                          provider['rating']?.toString() ??
+                                              'Rating unavailable',
+                                          style: TextStyle(
+                                            fontFamily: AppFonts.bodyFont,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w500,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 15,
+                                color: AppTheme.hintColor(context),
+                              ),
+                            ],
+                          ),
+
+                          // AVAILABILITY STATUS
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDarkMode
+                                      ? AppColors.darkSurface
+                                      : isAvailableToday
+                                      ? AppColors.successLight
+                                      : AppColors.mint,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      isAvailableToday
+                                          ? Icons.check_circle_outline_rounded
+                                          : Icons.schedule_rounded,
+                                      size: 13,
+                                      color: isAvailableToday
+                                          ? AppColors.success
+                                          : AppColors.primaryDark,
+                                    ),
+
+                                    const SizedBox(width: 4),
+
+                                    Text(
+                                      isAvailableToday
+                                          ? 'Available today'
+                                          : 'Not available',
+                                      style: TextStyle(
+                                        fontFamily: AppFonts.bodyFont,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w500,
+                                        color: isAvailableToday
+                                            ? AppColors.success
+                                            : AppColors.primaryDark,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            }),
           ],
         ),
       ),

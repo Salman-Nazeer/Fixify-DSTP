@@ -60,7 +60,6 @@ class ApiController {
   }
 
   // ************************** GET
-
   Future<(int, String)> get({
     required String url,
     bool isToken = false,
@@ -88,4 +87,39 @@ class ApiController {
       return (600, jsonEncode({'message': 'Something went wrong'}));
     }
   }
+
+  Future<(int, String)> request(
+    String method,
+    String url, {
+    Map<String, dynamic>? body,
+    bool isToken = false,
+    Map<String, String>? queryParams,
+  }) async {
+    try {
+      var uri = Uri.parse(url);
+      if (queryParams != null) uri = uri.replace(queryParameters: queryParams);
+      final req = http.Request(method, uri);
+      req.headers['Content-Type'] = 'application/json';
+      if (isToken) {
+        req.headers['Authorization'] = 'Bearer ${await reteriveToken()}';
+      }
+      if (body != null) req.body = jsonEncode(body);
+      final response = await http.Response.fromStream(await req.send())
+          .timeout(const Duration(seconds: 20));
+      return (response.statusCode, response.body);
+    } catch (_) {
+      return (600, jsonEncode({'message': 'Network request failed'}));
+    }
+  }
+
+  Future<(int, String)> patch({
+    required String url,
+    Map<String, dynamic>? body,
+    bool isToken = true,
+  }) => request('PATCH', url, body: body, isToken: isToken);
+  Future<(int, String)> put({
+    required String url,
+    required Map<String, dynamic> body,
+    bool isToken = true,
+  }) => request('PUT', url, body: body, isToken: isToken);
 }

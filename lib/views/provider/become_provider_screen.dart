@@ -1,13 +1,42 @@
+import 'package:fixify/controllers/provider_controller/provider_registration_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
-import 'package:fixify/views/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/app/app_theme.dart';
 import 'package:get/get.dart';
 
-class BecomeProviderScreen extends StatelessWidget {
+ProviderRegistrationController controller = ProviderRegistrationController();
+
+class BecomeProviderScreen extends StatefulWidget {
   const BecomeProviderScreen({super.key});
+
+  @override
+  State<BecomeProviderScreen> createState() => _BecomeProviderScreenState();
+}
+
+class _BecomeProviderScreenState extends State<BecomeProviderScreen> {
+  TextEditingController nameController = TextEditingController();
+
+  TextEditingController serviceController = TextEditingController();
+
+  TextEditingController experienceController = TextEditingController();
+
+  String? selectedService;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    serviceController.dispose();
+    experienceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    controller.getServices();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +131,7 @@ class BecomeProviderScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: TextField(
+                          controller: nameController,
                           style: TextStyle(fontSize: 14, color: textPrimary),
                           decoration: InputDecoration(
                             hintText: "Greenline Plumbing",
@@ -128,26 +158,53 @@ class BecomeProviderScreen extends StatelessWidget {
 
                       const SizedBox(height: 8),
 
-                      // Primary service text field
+                      // Primary service dropdown
                       Container(
                         height: 50,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
                           color: surface,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: TextField(
-                          style: TextStyle(fontSize: 13, color: textPrimary),
-                          decoration: InputDecoration(
-                            hintText: "Plumbing",
-                            hintStyle: TextStyle(
-                              fontSize: 13,
+                        child: Obx(
+                          () => DropdownButton<String>(
+                            value: controller.selectedService.value.isEmpty
+                                ? null
+                                : controller.selectedService.value,
+
+                            isExpanded: true,
+                            underline: const SizedBox(),
+                            dropdownColor: surface,
+
+                            icon: Icon(
+                              Icons.keyboard_arrow_down,
                               color: textPrimary,
                             ),
-                            border: InputBorder.none,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
+
+                            hint: Text(
+                              "Select service",
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: textPrimary,
+                              ),
                             ),
+
+                            items: controller.servicesList.map((service) {
+                              return DropdownMenuItem<String>(
+                                value: service['name'].toString(),
+                                child: Text(
+                                  service['name'].toString(),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: textPrimary,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+
+                            onChanged: (value) {
+                              controller.selectService(value ?? '');
+                            },
                           ),
                         ),
                       ),
@@ -170,6 +227,7 @@ class BecomeProviderScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: TextField(
+                          controller: experienceController,
                           style: TextStyle(fontSize: 13, color: textPrimary),
                           decoration: InputDecoration(
                             hintText: "6 years · Bengaluru · Within 5 km",
@@ -189,40 +247,54 @@ class BecomeProviderScreen extends StatelessWidget {
                       SizedBox(height: height * 0.04),
 
                       // Create provider profile button
-                      SizedBox(
-                        width: double.infinity,
-                        height: 54,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Get.offAll(() => const Navbar());
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: AppColors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                      Obx(
+                        () => SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: ElevatedButton(
+                            onPressed: controller.isLoading.value
+                                ? null
+                                : () {
+                                    controller.registerProvider(
+                                      name: nameController.text,
+                                      service: serviceController.text,
+                                      experience: experienceController.text,
+                                    );
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.white,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
-                          ),
-                          child: const Row(
-                            children: [
-                              Text(
-                                "Create provider profile",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                            child: controller.isLoading.value
+                                ? const CircularProgressIndicator(
+                                    color: AppColors.white,
+                                  )
+                                : const Row(
+                                    children: [
+                                      Text(
+                                        "Create provider profile",
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
 
-                              Spacer(),
+                                      Spacer(),
 
-                              Icon(
-                                Icons.arrow_forward,
-                                color: AppColors.mint,
-                                size: 22,
-                              ),
-                            ],
+                                      Icon(
+                                        Icons.arrow_forward,
+                                        color: AppColors.mint,
+                                        size: 22,
+                                      ),
+                                    ],
+                                  ),
                           ),
                         ),
                       ),

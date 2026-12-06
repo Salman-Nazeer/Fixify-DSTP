@@ -3,11 +3,15 @@ import 'dart:io';
 import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
+import 'package:fixify/controllers/auth_controller.dart';
+import 'package:fixify/controllers/provider_controller/provider_registration_controller.dart';
 import 'package:fixify/controllers/theme_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+
+final authController = Get.find<AuthController>();
 
 class ProviderProfileScreen extends StatefulWidget {
   const ProviderProfileScreen({super.key});
@@ -19,7 +23,6 @@ class ProviderProfileScreen extends StatefulWidget {
 class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   final ThemeController _themeController = Get.find<ThemeController>();
   File? _providerImage;
-  bool _isAvailable = true;
 
   final List<Map<String, dynamic>> _providerMenuItems = [
     {'icon': Icons.dark_mode_outlined, 'title': 'Appearance'},
@@ -28,7 +31,19 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     {'icon': Icons.privacy_tip_outlined, 'title': 'Privacy policy'},
   ];
 
-  final String _activeService = 'Tap & leak repair';
+  final ProviderRegistrationController providerController = Get.put(
+    ProviderRegistrationController(),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    providerController.getProviderProfile();
+  }
+
+  String get _activeService => providerController.serviceName.value.isNotEmpty
+      ? providerController.serviceName.value
+      : 'No active service';
 
   Future<void> _pickProfileImage() async {
     final ImagePicker picker = ImagePicker();
@@ -148,18 +163,20 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Greenline Plumbing',
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.headingFont,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.white,
+                              Obx(
+                                () => Text(
+                                  providerController.businessName.value,
+                                  style: const TextStyle(
+                                    fontFamily: AppFonts.headingFont,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.white,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'greenline.plumbing@email.com',
+                                '${(authController.logInResponse['user']?['email'])}',
                                 style: const TextStyle(
                                   fontFamily: AppFonts.bodyFont,
                                   fontSize: 12,
@@ -175,13 +192,15 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                                     size: 14,
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    'Verified provider · 6 yrs exp',
-                                    style: const TextStyle(
-                                      fontFamily: AppFonts.bodyFont,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.mint,
+                                  Obx(
+                                    () => Text(
+                                      providerController.experience.value,
+                                      style: const TextStyle(
+                                        fontFamily: AppFonts.bodyFont,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.mint,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -307,51 +326,63 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     SizedBox(height: 12 * scale),
 
                     // AVAILABILITY TOGGLE
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12 * scale,
-                        vertical: 6 * scale,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.white.withAlpha(20),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 4,
-                                backgroundColor: _isAvailable
-                                    ? AppColors.mint
-                                    : AppColors.warning,
-                              ),
-                              SizedBox(width: 8 * scale),
-                              Text(
-                                _isAvailable
-                                    ? 'Accepting bookings today'
-                                    : 'Paused for today',
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.bodyFont,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.white,
+                    // AVAILABILITY TOGGLE
+                    Obx(
+                      () => Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 12 * scale,
+                          vertical: 6 * scale,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withAlpha(20),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 4,
+                                  backgroundColor:
+                                      providerController.isAvailable.value
+                                      ? AppColors.mint
+                                      : AppColors.warning,
                                 ),
-                              ),
-                            ],
-                          ),
-                          Switch(
-                            value: _isAvailable,
-                            activeTrackColor: AppColors.mint,
-                            activeThumbColor: AppColors.primaryDark,
-                            onChanged: (value) {
-                              setState(() {
-                                _isAvailable = value;
-                              });
-                            },
-                          ),
-                        ],
+
+                                SizedBox(width: 8 * scale),
+
+                                Text(
+                                  providerController.isAvailable.value
+                                      ? 'Accepting bookings today'
+                                      : 'Paused for today',
+                                  style: const TextStyle(
+                                    fontFamily: AppFonts.bodyFont,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            Switch(
+                              value: providerController.isAvailable.value,
+                              activeTrackColor: AppColors.mint,
+                              activeThumbColor: AppColors.primaryDark,
+                              onChanged:
+                                  providerController
+                                      .isUpdatingAvailability
+                                      .value
+                                  ? null
+                                  : (value) {
+                                      providerController.updateAvailability(
+                                        value,
+                                      );
+                                    },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -482,7 +513,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
 
               // LOGOUT BUTTON
               GestureDetector(
-                onTap: () {},
+                onTap: authController.logOut,
                 child: Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(vertical: 14 * scale),
