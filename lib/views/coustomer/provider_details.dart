@@ -306,9 +306,17 @@ class _ProviderDetailsScreenState extends State<ProviderDetailsScreen> {
                   height: 50,
                   child: ElevatedButton(
                     onPressed: isAvailable
-                        ? () => Get.to(() => const BookingsScreen())
+                        ? () {
+                            Get.to(
+                              () => BookingsScreen(
+                                providerId: provider['_id'].toString(),
+                                providerName: provider['name'].toString(),
+                                serviceName: provider['service']['name']
+                                    .toString(),
+                              ),
+                            );
+                          }
                         : null,
-
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryDark,
                       foregroundColor: AppColors.white,

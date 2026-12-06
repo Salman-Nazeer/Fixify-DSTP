@@ -19,7 +19,6 @@ class ProviderDetailsController extends GetxController {
         url: ApiConstant.provider(id),
       );
 
-      print("Response: ${response.$2}");
 
       if (response.$1 == 200) {
         providerDetails.value = jsonDecode(response.$2);
@@ -27,7 +26,6 @@ class ProviderDetailsController extends GetxController {
         Get.snackbar("Error", "Failed to load provider details");
       }
     } catch (e) {
-      print(e);
       Get.snackbar("Error", "Something went wrong");
     } finally {
       isLoading.value = false;

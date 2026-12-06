@@ -16,7 +16,16 @@ final dates = [
 ];
 
 class BookingsScreen extends StatefulWidget {
-  const BookingsScreen({super.key});
+  final String providerId;
+  final String providerName;
+  final String serviceName;
+
+  const BookingsScreen({
+    super.key,
+    required this.providerId,
+    required this.providerName,
+    required this.serviceName,
+  });
 
   @override
   State<BookingsScreen> createState() => _BookingsScreenState();
@@ -31,6 +40,12 @@ class _BookingsScreenState extends State<BookingsScreen> {
     _problemController.dispose();
     _addressController.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    bookingController.resetBooking();
   }
 
   @override
@@ -92,7 +107,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
 
                       Expanded(
                         child: Text(
-                          'Tap & leak repair · Greenline Plumbing',
+                          '${widget.serviceName} · ${widget.providerName}',
                           style: AppFonts.bodyMedium.copyWith(
                             color: textColor,
                             fontWeight: FontWeight.w500,
@@ -369,13 +384,15 @@ class _BookingsScreenState extends State<BookingsScreen> {
                   width: double.infinity,
                   height: 52 * scale,
                   child: ElevatedButton(
-                    onPressed: () {
-                      final isValid = bookingController.bookService(
+                    onPressed: () async {
+                      bool isValid = await bookingController.bookService(
+                        providerId: widget.providerId,
                         problem: _problemController.text,
                         address: _addressController.text,
                       );
+
                       if (isValid) {
-                        Get.to(() => const TrackBookingScreen());
+                        Get.off(() => const TrackBookingScreen());
                       }
                     },
                     style: ElevatedButton.styleFrom(
@@ -412,45 +429,46 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 SizedBox(height: 12 * scale),
 
                 // TRACK BOOKING BUTTON
-                SizedBox(
-                  width: double.infinity,
-                  height: 52 * scale,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Get.to(() => TrackBookingScreen());
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryDark,
-                      foregroundColor: AppColors.white,
-                      elevation: 0,
-
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-
-                      padding: EdgeInsets.symmetric(horizontal: 18 * scale),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Track Booking',
-                          style: AppFonts.button.copyWith(
-                            color: AppColors.white,
+                Obx(
+                  () => bookingController.isBooked.value
+                      ? SizedBox(
+                          width: double.infinity,
+                          height: 52 * scale,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Get.to(() => const TrackBookingScreen());
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryDark,
+                              foregroundColor: AppColors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 18 * scale,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Track Booking',
+                                  style: AppFonts.button.copyWith(
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20 * scale,
+                                  color: AppColors.mint,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20 * scale,
-                          color: AppColors.mint,
-                        ),
-                      ],
-                    ),
-                  ),
+                        )
+                      : const SizedBox(),
                 ),
-
-                SizedBox(height: 20 * scale),
               ],
             ),
           ),

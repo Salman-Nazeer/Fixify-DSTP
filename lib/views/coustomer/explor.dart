@@ -10,8 +10,30 @@ import 'package:get/get.dart';
 final exploreController = Get.put(ExploreController());
 final providerDetailsController = Get.put(ProviderDetailsController());
 
-class ExploreServicesScreen extends StatelessWidget {
-  const ExploreServicesScreen({super.key});
+class ExploreServicesScreen extends StatefulWidget {
+  final String serviceId;
+  final String serviceName;
+
+  const ExploreServicesScreen({
+    super.key,
+    this.serviceId = '',
+    this.serviceName = '',
+  });
+
+  @override
+  State<ExploreServicesScreen> createState() => _ExploreServicesScreenState();
+}
+
+class _ExploreServicesScreenState extends State<ExploreServicesScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    exploreController.loadService(
+      serviceId: widget.serviceId,
+      serviceName: widget.serviceName,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +93,8 @@ class ExploreServicesScreen extends StatelessWidget {
             SizedBox(
               height: 48,
               child: TextField(
+                controller: exploreController.searchController,
+
                 textAlignVertical: TextAlignVertical.center,
                 style: TextStyle(
                   fontFamily: AppFonts.bodyFont,
@@ -78,7 +102,7 @@ class ExploreServicesScreen extends StatelessWidget {
                   color: textColor,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search service or location',
+                  hintText: 'Search service or provider',
                   hintStyle: TextStyle(
                     fontFamily: AppFonts.bodyFont,
                     fontSize: 13,
@@ -111,6 +135,10 @@ class ExploreServicesScreen extends StatelessWidget {
                     borderSide: BorderSide.none,
                   ),
                 ),
+
+                onChanged: (value) {
+                  exploreController.searchProviders(value);
+                },
               ),
             ),
 

@@ -102,7 +102,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${(authController.logInResponse['user']?['name']).toUpperCase()}',
+                                '${(authController.logInResponse['user']?['name'] ?? "user").toUpperCase()}',
                                 style: AppFonts.titleLarge.copyWith(
                                   color: AppColors.white,
                                 ),
@@ -111,7 +111,7 @@ class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
                               const SizedBox(height: 4),
 
                               Text(
-                                '${(authController.logInResponse['user']?['email'])}',
+                                '${(authController.logInResponse['user']?['email'] ?? "Email not available")}',
                                 style: AppFonts.bodySmall.copyWith(
                                   color: AppColors.mint,
                                 ),

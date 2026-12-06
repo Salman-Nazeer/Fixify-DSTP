@@ -202,17 +202,41 @@ class AuthController extends GetxController {
     }
   }
 
-  // Splash Screen
+  //***************************** */ Splash Screen
   Future<void> screenLoader() async {
-    var response = await ApiController().get(
-      url: ApiConstant.authme,
-      isToken: true,
-    );
-    if (response.$1 == 201 || response.$1 == 200) {
-      await Future.delayed(Duration(seconds: 2));
-      Get.offAll(() => Navbar());
-    } else {
-      Get.offAll(() => LogIn());
+    try {
+      var response = await ApiController().get(
+        url: ApiConstant.authme,
+        isToken: true,
+      );
+
+      if (response.$1 == 200 || response.$1 == 201) {
+        // Store user data again
+        logInResponse = jsonDecode(response.$2);
+
+        // Get user role
+        String role = logInResponse['user']['role'];
+
+        // Restore user role
+        if (role == 'customer') {
+          selectRole('Customer');
+        } else if (role == 'provider') {
+          selectRole('Service Provider');
+        } else {
+          Get.offAll(() => const LogIn());
+          return;
+        }
+
+        update();
+
+        await Future.delayed(const Duration(seconds: 2));
+
+        Get.offAll(() => const Navbar());
+      } else {
+        Get.offAll(() => const LogIn());
+      }
+    } catch (e) {
+      Get.offAll(() => const LogIn());
     }
   }
 }

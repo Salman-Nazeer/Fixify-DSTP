@@ -2,11 +2,25 @@ import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/controllers/theme_controller.dart';
+import 'package:fixify/controllers/coustommer_controller/dashboard_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final dashboardController = Get.put(DashboardController());
+
+  @override
+  void initState() {
+    super.initState();
+    dashboardController.loadDashboard();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,20 +31,7 @@ class DashboardScreen extends StatelessWidget {
     final backgroundColor = AppTheme.backgroundColor(context);
     final surfaceColor = AppTheme.surfaceColor(context);
     final textColor = AppTheme.primaryTextColor(context);
-    // final secondaryTextColor = AppTheme.secondaryTextColor(context);
-
-    // Services data
-    final List<Map<String, dynamic>> services = [
-      {'name': 'Plumbing', 'icon': Icons.water_drop_outlined},
-      {'name': 'Electrical', 'icon': Icons.electric_bolt_outlined},
-      {'name': 'Cleaning', 'icon': Icons.cleaning_services_outlined},
-      {'name': 'AC Repair', 'icon': Icons.ac_unit_outlined},
-      {'name': 'Appliances', 'icon': Icons.grid_view_rounded},
-      {'name': 'Carpentry', 'icon': Icons.handyman_outlined},
-      {'name': 'Painting', 'icon': Icons.format_paint_outlined},
-      {'name': 'Gardening', 'icon': Icons.yard_outlined},
-      {'name': 'Handyman', 'icon': Icons.build_outlined},
-    ];
+    final secondaryTextColor = AppTheme.secondaryTextColor(context);
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -90,6 +91,7 @@ class DashboardScreen extends StatelessWidget {
               SizedBox(
                 height: 46,
                 child: TextField(
+                  onChanged: dashboardController.searchServices,
                   textAlignVertical: TextAlignVertical.center,
                   style: TextStyle(
                     fontFamily: AppFonts.bodyFont,
@@ -216,53 +218,198 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 8),
 
               // SERVICES GRID
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: services.length,
+              Obx(() {
+                if (dashboardController.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final services = dashboardController.filteredServices;
+                if (services.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No services found',
+                      style: TextStyle(color: textColor),
+                    ),
+                  );
+                }
+                return GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: services.length,
 
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 9,
-                  mainAxisSpacing: 9,
-                  mainAxisExtent: isSmallScreen ? 88 : 96,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 9,
+                    mainAxisSpacing: 9,
+                    mainAxisExtent: isSmallScreen ? 88 : 96,
+                  ),
+
+                  itemBuilder: (context, index) {
+                    final service = services[index];
+
+                    return GestureDetector(
+                      onTap: () {
+                        dashboardController.showServiceDetails(service);
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: surfaceColor,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              dashboardController.getServiceIcon(
+                                service['name'].toString(),
+                              ),
+                              size: isSmallScreen ? 19 : 22,
+                              color: AppColors.primaryDark,
+                            ),
+
+                            const SizedBox(height: 7),
+
+                            Text(
+                              service['name'] as String,
+                              textAlign: TextAlign.center,
+                              style: AppFonts.labelMedium.copyWith(
+                                color: textColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }),
+
+              const SizedBox(height: 16),
+
+              // MY BOOKINGS
+              Text(
+                'My bookings',
+                style: TextStyle(
+                  fontFamily: AppFonts.headingFont,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
                 ),
-
-                itemBuilder: (context, index) {
-                  final service = services[index];
-
-                  return GestureDetector(
-                    onTap: () {},
-                    child: Container(
+              ),
+              const SizedBox(height: 10),
+              Obx(() {
+                if (dashboardController.isBookingLoading.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (dashboardController.bookings.isEmpty) {
+                  return Text(
+                    'No bookings found',
+                    style: TextStyle(color: secondaryTextColor),
+                  );
+                }
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: dashboardController.bookings.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    final booking = dashboardController.bookings[index];
+                    final status = booking['status']?.toString() ?? '';
+                    final date = booking['scheduledAt']?.toString() ?? '';
+                    return Container(
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: surfaceColor,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            service['icon'] as IconData,
-                            size: isSmallScreen ? 19 : 22,
-                            color: AppColors.primaryDark,
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.handyman_outlined,
+                                color: AppColors.primaryDark,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  booking['service']?['name']?.toString() ??
+                                      'Service',
+                                  style: AppFonts.labelMedium.copyWith(
+                                    color: textColor,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                dashboardController.getStatus(status),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: dashboardController.getStatusColor(
+                                    status,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-
-                          const SizedBox(height: 7),
-
+                          const SizedBox(height: 8),
                           Text(
-                            service['name'] as String,
-                            textAlign: TextAlign.center,
-                            style: AppFonts.labelMedium.copyWith(
-                              color: textColor,
+                            booking['provider']?['name']?.toString() ??
+                                'Provider unavailable',
+                            style: TextStyle(color: textColor, fontSize: 13),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${dashboardController.getBookingDate(date)} · ${dashboardController.getBookingTime(date)}',
+                            style: TextStyle(
+                              color: secondaryTextColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            booking['address']?.toString() ?? '',
+                            style: TextStyle(
+                              color: secondaryTextColor,
+                              fontSize: 12,
                             ),
                           ),
                         ],
                       ),
+                    );
+                  },
+                );
+              }),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: dashboardController.trackBookings,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryDark,
+                    foregroundColor: AppColors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  );
-                },
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Track Booking',
+                        style: AppFonts.button.copyWith(color: AppColors.white),
+                      ),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: AppColors.mint,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-
               const SizedBox(height: 16),
             ],
           ),
