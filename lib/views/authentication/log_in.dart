@@ -76,6 +76,7 @@ class _LogInState extends State<LogIn> {
               ),
               const SizedBox(height: 8),
               TextField(
+                textInputAction: TextInputAction.next,
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 style: AppFonts.input,
@@ -118,6 +119,7 @@ class _LogInState extends State<LogIn> {
               const SizedBox(height: 8),
               Obx(
                 () => TextField(
+                  textInputAction: TextInputAction.send,
                   controller: _passwordController,
                   obscureText: authController.isObscured.value,
                   style: AppFonts.input,

@@ -117,6 +117,7 @@ class _CreateAccountState extends State<CreateAccount> {
                 TextField(
                   controller: _nameController,
                   style: AppFonts.input,
+                  textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     hintText: 'Aarav Sharma',
                     hintStyle: const TextStyle(
@@ -163,6 +164,7 @@ class _CreateAccountState extends State<CreateAccount> {
 
                 TextField(
                   controller: _emailController,
+                  textInputAction: TextInputAction.next,
                   keyboardType: TextInputType.emailAddress,
                   style: AppFonts.input,
                   decoration: InputDecoration(
@@ -210,11 +212,12 @@ class _CreateAccountState extends State<CreateAccount> {
                 SizedBox(height: 8 * scale),
 
                 TextField(
+                  textInputAction: TextInputAction.next,
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   style: AppFonts.input,
                   decoration: InputDecoration(
-                    hintText: '+91 98765 43210',
+                    hintText: '+92 331 5839202',
                     hintStyle: const TextStyle(
                       fontFamily: AppFonts.bodyFont,
                       fontSize: 13,
@@ -259,6 +262,7 @@ class _CreateAccountState extends State<CreateAccount> {
 
                 Obx(
                   () => TextField(
+                    textInputAction: TextInputAction.send,
                     controller: _passwordController,
                     obscureText: controller.isObscured.value,
                     style: AppFonts.input,
