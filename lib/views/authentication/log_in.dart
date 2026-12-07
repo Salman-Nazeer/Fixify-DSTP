@@ -1,3 +1,4 @@
+import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/controllers/auth_controller.dart';
@@ -14,9 +15,9 @@ class LogIn extends StatefulWidget {
   State<LogIn> createState() => _LogInState();
 }
 
-final AuthController authController = Get.find<AuthController>();
-
 class _LogInState extends State<LogIn> {
+  final AuthController authController = Get.find<AuthController>();
+
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -29,8 +30,30 @@ class _LogInState extends State<LogIn> {
 
   @override
   Widget build(BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
+    double scale = width / 390;
+
+    // THEME COLORS
+    final isDarkMode = AppTheme.isDark(context);
+    final backgroundColor = AppTheme.backgroundColor(context);
+    final surfaceColor = AppTheme.surfaceColor(context);
+    final textColor = AppTheme.primaryTextColor(context);
+    final secondaryTextColor = AppTheme.secondaryTextColor(context);
+    final hintColor = AppTheme.hintColor(context);
+    final borderColor = AppTheme.borderColor(context);
+
+    final primaryColor = isDarkMode
+        ? AppColors.primaryLight
+        : AppColors.primaryDark;
+
+    final dividerColor = isDarkMode
+        ? AppColors.darkDivider
+        : AppColors.lightDivider;
+
+    final buttonTextColor = isDarkMode ? AppColors.secondary : AppColors.white;
+
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: backgroundColor,
 
       appBar: customAppBar(
         context,
@@ -41,262 +64,318 @@ class _LogInState extends State<LogIn> {
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          padding: EdgeInsets.fromLTRB(
+            20 * scale,
+            12 * scale,
+            20 * scale,
+            24 * scale,
+          ),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // HEADING
               Text(
                 'Your home.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.headingFont,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryDark,
+                  fontSize: AppFonts.displaySmall.fontSize,
+                  fontWeight: AppFonts.displaySmall.fontWeight,
+                  color: primaryColor,
                 ),
               ),
+
               Text(
                 'In good hands.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.headingFont,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryDark,
+                  fontSize: AppFonts.displaySmall.fontSize,
+                  fontWeight: AppFonts.displaySmall.fontWeight,
+                  color: primaryColor,
                 ),
               ),
-              const SizedBox(height: 12),
-              const SizedBox(height: 28),
+
+              SizedBox(height: 40 * scale),
+
+              // EMAIL
               Text(
                 'Email or phone number',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.bodyFont,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.lightTextPrimary,
+                  fontSize: AppFonts.labelMedium.fontSize,
+                  fontWeight: AppFonts.labelMedium.fontWeight,
+                  color: textColor,
                 ),
               ),
-              const SizedBox(height: 8),
+
+              SizedBox(height: 8 * scale),
+
               TextField(
-                textInputAction: TextInputAction.next,
                 controller: _emailController,
+                textInputAction: TextInputAction.next,
                 keyboardType: TextInputType.emailAddress,
-                style: AppFonts.input,
+                cursorColor: primaryColor,
+
+                style: TextStyle(
+                  fontFamily: AppFonts.bodyFont,
+                  fontSize: AppFonts.input.fontSize,
+                  color: textColor,
+                ),
+
                 decoration: InputDecoration(
                   hintText: 'aarav.sharma@gmail.com',
-                  hintStyle: const TextStyle(
+
+                  hintStyle: TextStyle(
                     fontFamily: AppFonts.bodyFont,
-                    fontSize: 13,
-                    color: AppColors.lightTextHint,
+                    fontSize: AppFonts.hint.fontSize,
+                    color: hintColor,
                   ),
+
                   filled: true,
-                  fillColor: AppColors.lightSurface,
-                  prefixIcon: const Icon(
+                  fillColor: surfaceColor,
+
+                  prefixIcon: Icon(
                     Icons.mail_outline_rounded,
-                    color: AppColors.lightTextSecondary,
+                    color: secondaryTextColor,
                   ),
+
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.lightBorder),
+                    borderSide: BorderSide(color: borderColor),
                   ),
+
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                    borderSide: BorderSide(color: primaryColor, width: 1.5),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+
+              SizedBox(height: 18 * scale),
+
+              // PASSWORD
               Text(
                 'Password',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.bodyFont,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.lightTextPrimary,
+                  fontSize: AppFonts.labelMedium.fontSize,
+                  fontWeight: AppFonts.labelMedium.fontWeight,
+                  color: textColor,
                 ),
               ),
-              const SizedBox(height: 8),
+
+              SizedBox(height: 8 * scale),
+
               Obx(
                 () => TextField(
-                  textInputAction: TextInputAction.send,
                   controller: _passwordController,
+                  textInputAction: TextInputAction.send,
                   obscureText: authController.isObscured.value,
-                  style: AppFonts.input,
+                  cursorColor: primaryColor,
+
+                  style: TextStyle(
+                    fontFamily: AppFonts.bodyFont,
+                    fontSize: AppFonts.input.fontSize,
+                    color: textColor,
+                  ),
+
                   decoration: InputDecoration(
                     hintText: 'Enter password',
-                    hintStyle: const TextStyle(
+
+                    hintStyle: TextStyle(
                       fontFamily: AppFonts.bodyFont,
-                      fontSize: 13,
-                      color: AppColors.lightTextHint,
+                      fontSize: AppFonts.hint.fontSize,
+                      color: hintColor,
                     ),
+
                     filled: true,
-                    fillColor: AppColors.lightSurface,
-                    prefixIcon: const Icon(
+                    fillColor: surfaceColor,
+
+                    prefixIcon: Icon(
                       Icons.lock_outline_rounded,
-                      color: AppColors.lightTextSecondary,
+                      color: secondaryTextColor,
                     ),
+
                     suffixIcon: IconButton(
                       onPressed: authController.changeObscured,
                       icon: Icon(
                         authController.isObscured.value
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.lightTextSecondary,
+                        color: secondaryTextColor,
                       ),
                     ),
+
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.lightBorder,
-                      ),
+                      borderSide: BorderSide(color: borderColor),
                     ),
+
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
+                      borderSide: BorderSide(color: primaryColor, width: 1.5),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+
+              SizedBox(height: 10 * scale),
+
+              // FORGOT PASSWORD
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
-                    onPressed: () => Get.to(() => const ForgotScreen()),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primaryDark,
-                    ),
+                    onPressed: () {
+                      Get.to(() => const ForgotScreen());
+                    },
+
                     child: Text(
                       'Forgot password?',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.bodyFont,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.primaryDark,
+                        fontSize: AppFonts.labelMedium.fontSize,
+                        fontWeight: AppFonts.labelMedium.fontWeight,
+                        color: primaryColor,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: authController.isLoading.value
-                      ? null
-                      : () {
-                          authController.logIn(
-                            emailAddress: _emailController.text.trim(),
-                            password: _passwordController.text.trim(),
-                          );
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryDark,
-                    foregroundColor: AppColors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+
+              SizedBox(height: 12 * scale),
+
+              // SIGN IN BUTTON
+              Obx(
+                () => SizedBox(
+                  width: double.infinity,
+                  height: 52 * scale,
+
+                  child: ElevatedButton(
+                    onPressed: authController.isLoading.value
+                        ? null
+                        : () {
+                            authController.logIn(
+                              emailAddress: _emailController.text.trim(),
+                              password: _passwordController.text.trim(),
+                            );
+                          },
+
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: buttonTextColor,
+                      elevation: 0,
+
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Sign in',
-                        style: const TextStyle(
-                          fontFamily: AppFonts.headingFont,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.white,
+
+                    child: Row(
+                      children: [
+                        Text(
+                          authController.isLoading.value
+                              ? 'Signing in...'
+                              : 'Sign in',
+                          style: AppFonts.button,
                         ),
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.mint,
-                      ),
-                    ],
+
+                        const Spacer(),
+
+                        const Icon(Icons.arrow_forward_rounded),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+
+              SizedBox(height: 24 * scale),
+
+              // DIVIDER
               Row(
                 children: [
-                  Expanded(
-                    child: Container(height: 1, color: AppColors.lightDivider),
-                  ),
+                  Expanded(child: Container(height: 1, color: dividerColor)),
+
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: EdgeInsets.symmetric(horizontal: 12 * scale),
+
                     child: Text(
                       'or continue with',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.bodyFont,
-                        fontSize: 11,
-                        color: AppColors.lightTextSecondary,
+                        fontSize: AppFonts.caption.fontSize,
+                        color: secondaryTextColor,
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Container(height: 1, color: AppColors.lightDivider),
-                  ),
+
+                  Expanded(child: Container(height: 1, color: dividerColor)),
                 ],
               ),
-              const SizedBox(height: 20),
+
+              SizedBox(height: 20 * scale),
+
+              // GOOGLE SIGN IN
               SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 52 * scale,
+
                 child: ElevatedButton(
                   onPressed: () {},
+
                   style: ElevatedButton.styleFrom(
-                    foregroundColor: AppColors.primaryDark,
-                    side: const BorderSide(color: AppColors.lightBorder),
-                    backgroundColor: AppColors.lightSurface,
+                    backgroundColor: surfaceColor,
+                    foregroundColor: primaryColor,
+                    elevation: 0,
+
+                    side: BorderSide(color: borderColor),
+
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
+
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.g_mobiledata_rounded, size: 28),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Google sign in',
-                        style: const TextStyle(
-                          fontFamily: AppFonts.headingFont,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryDark,
-                        ),
-                      ),
+                      Icon(Icons.g_mobiledata_rounded, size: 28 * scale),
+
+                      SizedBox(width: 8 * scale),
+
+                      const Text('Google sign in', style: AppFonts.button),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+
+              SizedBox(height: 20 * scale),
+
+              // CREATE ACCOUNT
               Center(
                 child: TextButton(
-                  onPressed: () => Get.to(() => const RoleDecide()),
+                  onPressed: () {
+                    Get.to(() => const RoleDecide());
+                  },
+
                   child: Text.rich(
                     TextSpan(
                       text: 'New here?  ',
-                      style: const TextStyle(
+
+                      style: TextStyle(
                         fontFamily: AppFonts.bodyFont,
-                        fontSize: 12,
-                        color: AppColors.lightTextSecondary,
+                        fontSize: AppFonts.bodySmall.fontSize,
+                        color: secondaryTextColor,
                       ),
+
                       children: [
                         TextSpan(
                           text: 'Create an account',
-                          style: const TextStyle(
+
+                          style: TextStyle(
                             fontFamily: AppFonts.bodyFont,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.primaryDark,
+                            fontSize: AppFonts.labelMedium.fontSize,
+                            fontWeight: AppFonts.labelMedium.fontWeight,
+                            color: primaryColor,
                           ),
                         ),
                       ],

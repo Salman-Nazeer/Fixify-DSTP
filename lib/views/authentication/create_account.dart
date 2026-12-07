@@ -1,11 +1,11 @@
+import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/controllers/auth_controller.dart';
+import 'package:fixify/controllers/theme_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
-final AuthController controller = Get.find<AuthController>();
 
 class CreateAccount extends StatefulWidget {
   const CreateAccount({super.key});
@@ -15,6 +15,9 @@ class CreateAccount extends StatefulWidget {
 }
 
 class _CreateAccountState extends State<CreateAccount> {
+  final AuthController controller = Get.find<AuthController>();
+  final ThemeController themeController = Get.find<ThemeController>();
+
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -34,356 +37,370 @@ class _CreateAccountState extends State<CreateAccount> {
     double width = MediaQuery.of(context).size.width;
     double scale = width / 390;
 
-    return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+    return Obx(() {
+      final isDarkMode = themeController.isDarkMode.value;
 
-      // APP BAR
-      appBar: customAppBar(context, title: 'Create account'),
+      return Theme(
+        data: isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme,
 
-      // BODY
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 20 * scale,
-              vertical: 12 * scale,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // SELECTED ROLE
-                Obx(
-                  () => Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12 * scale,
-                      vertical: 8 * scale,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.mint,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      controller.selectedRole.value.toUpperCase(),
-                      style: const TextStyle(
-                        fontFamily: AppFonts.bodyFont,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
+        child: Builder(
+          builder: (context) {
+            // THEME COLORS
+            final backgroundColor = AppTheme.backgroundColor(context);
+            final surfaceColor = AppTheme.surfaceColor(context);
+            final textColor = AppTheme.primaryTextColor(context);
+            final secondaryTextColor = AppTheme.secondaryTextColor(context);
+            final hintColor = AppTheme.hintColor(context);
+            final borderColor = AppTheme.borderColor(context);
+
+            final primaryColor = isDarkMode
+                ? AppColors.primaryLight
+                : AppColors.primaryDark;
+
+            final buttonTextColor = isDarkMode
+                ? AppColors.secondary
+                : AppColors.white;
+
+            // FONT STYLES
+            final labelStyle = TextStyle(
+              fontFamily: AppFonts.bodyFont,
+              fontSize: AppFonts.labelMedium.fontSize,
+              fontWeight: AppFonts.labelMedium.fontWeight,
+              color: textColor,
+            );
+
+            final inputStyle = TextStyle(
+              fontFamily: AppFonts.bodyFont,
+              fontSize: AppFonts.input.fontSize,
+              color: textColor,
+            );
+
+            final hintStyle = TextStyle(
+              fontFamily: AppFonts.bodyFont,
+              fontSize: AppFonts.hint.fontSize,
+              color: hintColor,
+            );
+
+            final captionStyle = TextStyle(
+              fontFamily: AppFonts.bodyFont,
+              fontSize: AppFonts.caption.fontSize,
+              color: secondaryTextColor,
+            );
+
+            return Scaffold(
+              backgroundColor: backgroundColor,
+
+              appBar: customAppBar(context, title: 'Create account'),
+
+              body: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20 * scale,
+                    vertical: 12 * scale,
                   ),
-                ),
 
-                SizedBox(height: 20 * scale),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // SELECTED ROLE
+                      Obx(
+                        () => Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12 * scale,
+                            vertical: 8 * scale,
+                          ),
 
-                // HEADING
-                Text(
-                  'A little about you',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.headingFont,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryDark,
-                  ),
-                ),
+                          decoration: BoxDecoration(
+                            color: isDarkMode
+                                ? AppColors.darkCard
+                                : AppColors.mint,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
 
-                SizedBox(height: 6 * scale),
+                          child: Text(
+                            controller.selectedRole.value.toUpperCase(),
 
-                Text(
-                  'Trusted local services start here.',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 14,
-                    color: AppColors.lightTextSecondary,
-                  ),
-                ),
-
-                SizedBox(height: 24 * scale),
-
-                // FULL NAME
-                Text(
-                  'Full name',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.lightTextPrimary,
-                  ),
-                ),
-
-                SizedBox(height: 8 * scale),
-
-                TextField(
-                  controller: _nameController,
-                  style: AppFonts.input,
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(
-                    hintText: 'Aarav Sharma',
-                    hintStyle: const TextStyle(
-                      fontFamily: AppFonts.bodyFont,
-                      fontSize: 13,
-                      color: AppColors.lightTextHint,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.lightSurface,
-                    prefixIcon: const Icon(
-                      Icons.person_outline_rounded,
-                      color: AppColors.lightTextSecondary,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.lightBorder,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 16 * scale),
-
-                // EMAIL ADDRESS
-                Text(
-                  'Email address',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.lightTextPrimary,
-                  ),
-                ),
-
-                SizedBox(height: 8 * scale),
-
-                TextField(
-                  controller: _emailController,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: TextInputType.emailAddress,
-                  style: AppFonts.input,
-                  decoration: InputDecoration(
-                    hintText: 'aarav.sharma@gmail.com',
-                    hintStyle: const TextStyle(
-                      fontFamily: AppFonts.bodyFont,
-                      fontSize: 13,
-                      color: AppColors.lightTextHint,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.lightSurface,
-                    prefixIcon: const Icon(
-                      Icons.mail_outline_rounded,
-                      color: AppColors.lightTextSecondary,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.lightBorder,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 16 * scale),
-
-                // PHONE NUMBER
-                Text(
-                  'Phone number',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.lightTextPrimary,
-                  ),
-                ),
-
-                SizedBox(height: 8 * scale),
-
-                TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  style: AppFonts.input,
-                  decoration: InputDecoration(
-                    hintText: '+92 331 5839202',
-                    hintStyle: const TextStyle(
-                      fontFamily: AppFonts.bodyFont,
-                      fontSize: 13,
-                      color: AppColors.lightTextHint,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.lightSurface,
-                    prefixIcon: const Icon(
-                      Icons.phone_outlined,
-                      color: AppColors.lightTextSecondary,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.lightBorder,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 16 * scale),
-
-                // PASSWORD
-                Text(
-                  'Password',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.lightTextPrimary,
-                  ),
-                ),
-
-                SizedBox(height: 8 * scale),
-
-                Obx(
-                  () => TextField(
-                    textInputAction: TextInputAction.send,
-                    controller: _passwordController,
-                    obscureText: controller.isObscured.value,
-                    style: AppFonts.input,
-                    decoration: InputDecoration(
-                      hintText: 'Enter password',
-                      hintStyle: const TextStyle(
-                        fontFamily: AppFonts.bodyFont,
-                        fontSize: 13,
-                        color: AppColors.lightTextHint,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.lightSurface,
-                      prefixIcon: const Icon(
-                        Icons.lock_outline_rounded,
-                        color: AppColors.lightTextSecondary,
-                      ),
-                      suffixIcon: IconButton(
-                        onPressed: () {
-                          controller.changeObscured();
-                        },
-                        icon: Icon(
-                          controller.isObscured.value
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: AppColors.lightTextSecondary,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: AppColors.lightBorder,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 18 * scale),
-
-                // TERMS AND PRIVACY POLICY
-                Text(
-                  'By signing up, you agree to our Terms & Privacy Policy.',
-                  style: const TextStyle(
-                    fontFamily: AppFonts.bodyFont,
-                    fontSize: 11,
-                    color: AppColors.lightTextSecondary,
-                  ),
-                ),
-
-                SizedBox(height: 18 * scale),
-
-                // CREATE ACCOUNT BUTTON
-                SizedBox(
-                  width: double.infinity,
-                  height: 52 * scale,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      controller.signUp(
-                        email: _emailController.text,
-                        name: _nameController.text,
-                        password: _passwordController.text,
-                        phoneno: _phoneController.text,
-                        role: controller.selectedRole.value
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryDark,
-                      foregroundColor: AppColors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Create account',
-                          style: const TextStyle(
-                            fontFamily: AppFonts.headingFont,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.white,
+                            style: TextStyle(
+                              fontFamily: AppFonts.bodyFont,
+                              fontSize: AppFonts.labelMedium.fontSize,
+                              fontWeight: AppFonts.labelMedium.fontWeight,
+                              color: primaryColor,
+                            ),
                           ),
                         ),
-                        const Icon(
-                          Icons.arrow_forward_rounded,
-                          color: AppColors.mint,
+                      ),
+
+                      SizedBox(height: 20 * scale),
+
+                      // HEADING
+                      Text(
+                        'A little about you',
+
+                        style: TextStyle(
+                          fontFamily: AppFonts.headingFont,
+                          fontSize: AppFonts.headlineLarge.fontSize,
+                          fontWeight: AppFonts.headlineLarge.fontWeight,
+                          color: primaryColor,
                         ),
-                      ],
-                    ),
+                      ),
+
+                      SizedBox(height: 6 * scale),
+
+                      Text(
+                        'Trusted local services start here.',
+
+                        style: TextStyle(
+                          fontFamily: AppFonts.bodyFont,
+                          fontSize: AppFonts.bodyMedium.fontSize,
+                          color: secondaryTextColor,
+                        ),
+                      ),
+
+                      SizedBox(height: 24 * scale),
+
+                      // FULL NAME
+                      Text('Full name', style: labelStyle),
+
+                      SizedBox(height: 8 * scale),
+
+                      TextField(
+                        controller: _nameController,
+                        textInputAction: TextInputAction.next,
+                        cursorColor: primaryColor,
+                        style: inputStyle,
+
+                        decoration: InputDecoration(
+                          hintText: 'Aarav Sharma',
+                          hintStyle: hintStyle,
+
+                          filled: true,
+                          fillColor: surfaceColor,
+
+                          prefixIcon: Icon(
+                            Icons.person_outline_rounded,
+                            color: secondaryTextColor,
+                          ),
+
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: primaryColor,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 16 * scale),
+
+                      // EMAIL ADDRESS
+                      Text('Email address', style: labelStyle),
+
+                      SizedBox(height: 8 * scale),
+
+                      TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        cursorColor: primaryColor,
+                        style: inputStyle,
+
+                        decoration: InputDecoration(
+                          hintText: 'aarav.sharma@gmail.com',
+                          hintStyle: hintStyle,
+
+                          filled: true,
+                          fillColor: surfaceColor,
+
+                          prefixIcon: Icon(
+                            Icons.mail_outline_rounded,
+                            color: secondaryTextColor,
+                          ),
+
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: primaryColor,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 16 * scale),
+
+                      // PHONE NUMBER
+                      Text('Phone number', style: labelStyle),
+
+                      SizedBox(height: 8 * scale),
+
+                      TextField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        cursorColor: primaryColor,
+                        style: inputStyle,
+
+                        decoration: InputDecoration(
+                          hintText: '+92 331 5839202',
+                          hintStyle: hintStyle,
+
+                          filled: true,
+                          fillColor: surfaceColor,
+
+                          prefixIcon: Icon(
+                            Icons.phone_outlined,
+                            color: secondaryTextColor,
+                          ),
+
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: borderColor),
+                          ),
+
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(
+                              color: primaryColor,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 16 * scale),
+
+                      // PASSWORD
+                      Text('Password', style: labelStyle),
+
+                      SizedBox(height: 8 * scale),
+
+                      Obx(
+                        () => TextField(
+                          controller: _passwordController,
+                          textInputAction: TextInputAction.send,
+                          obscureText: controller.isObscured.value,
+                          cursorColor: primaryColor,
+                          style: inputStyle,
+
+                          decoration: InputDecoration(
+                            hintText: 'Enter password',
+                            hintStyle: hintStyle,
+
+                            filled: true,
+                            fillColor: surfaceColor,
+
+                            prefixIcon: Icon(
+                              Icons.lock_outline_rounded,
+                              color: secondaryTextColor,
+                            ),
+
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                controller.changeObscured();
+                              },
+
+                              icon: Icon(
+                                controller.isObscured.value
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                color: secondaryTextColor,
+                              ),
+                            ),
+
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(color: borderColor),
+                            ),
+
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(
+                                color: primaryColor,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 18 * scale),
+
+                      // TERMS AND PRIVACY POLICY
+                      Text(
+                        'By signing up, you agree to our Terms & Privacy Policy.',
+                        style: captionStyle,
+                      ),
+
+                      SizedBox(height: 18 * scale),
+
+                      // CREATE ACCOUNT BUTTON
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52 * scale,
+
+                        child: ElevatedButton(
+                          onPressed: () {
+                            controller.signUp(
+                              email: _emailController.text,
+                              name: _nameController.text,
+                              password: _passwordController.text,
+                              phoneno: _phoneController.text,
+                              role: controller.selectedRole.value,
+                            );
+                          },
+
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColor,
+                            foregroundColor: buttonTextColor,
+                            elevation: 0,
+
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Create account', style: AppFonts.button),
+
+                              Icon(Icons.arrow_forward_rounded),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 24 * scale),
+
+                      // FOOTER
+                      Center(
+                        child: Text(
+                          'Your account information is private.',
+                          style: captionStyle,
+                        ),
+                      ),
+
+                      SizedBox(height: 12 * scale),
+                    ],
                   ),
                 ),
-
-                SizedBox(height: 24 * scale),
-
-                // FOOTER
-                Center(
-                  child: Text(
-                    'Your account information is private.',
-                    style: const TextStyle(
-                      fontFamily: AppFonts.bodyFont,
-                      fontSize: 11,
-                      color: AppColors.lightTextSecondary,
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 12 * scale),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
-      ),
-    );
+      );
+    });
   }
 }

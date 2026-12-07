@@ -1,3 +1,4 @@
+import 'package:fixify/app/app_theme.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/controllers/auth_controller.dart';
@@ -6,261 +7,332 @@ import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-final controller = Get.find<AuthController>();
-
 class RoleDecide extends StatelessWidget {
   const RoleDecide({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<AuthController>();
+
+    double width = MediaQuery.of(context).size.width;
+    double scale = width / 390;
+
+    // THEME COLORS
+    final isDarkMode = AppTheme.isDark(context);
+    final backgroundColor = AppTheme.backgroundColor(context);
+    final surfaceColor = AppTheme.surfaceColor(context);
+    final cardColor = AppTheme.cardColor(context);
+    final textColor = AppTheme.primaryTextColor(context);
+    final secondaryTextColor = AppTheme.secondaryTextColor(context);
+    final borderColor = AppTheme.borderColor(context);
+
+    final primaryColor = isDarkMode
+        ? AppColors.primaryLight
+        : AppColors.primaryDark;
+
+    final selectedColor = isDarkMode
+        ? AppColors.primaryDark.withAlpha(51)
+        : AppColors.mint;
+
+    final buttonTextColor = isDarkMode ? AppColors.secondary : AppColors.white;
+
+    // FONT STYLES
+    final titleStyle = TextStyle(
+      fontFamily: AppFonts.headingFont,
+      fontSize: AppFonts.titleMedium.fontSize,
+      fontWeight: AppFonts.titleMedium.fontWeight,
+      color: textColor,
+    );
+
+    final descriptionStyle = TextStyle(
+      fontFamily: AppFonts.bodyFont,
+      fontSize: AppFonts.bodySmall.fontSize,
+      color: secondaryTextColor,
+    );
+
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: backgroundColor,
 
       appBar: customAppBar(context, title: 'Welcome back'),
 
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(20 * scale),
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // WELCOME BANNER
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20 * scale),
+
                 decoration: BoxDecoration(
                   color: AppColors.primaryDark,
                   borderRadius: BorderRadius.circular(20),
                 ),
+
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.home_outlined,
-                      size: 42,
+                      size: 42 * scale,
                       color: AppColors.mint,
                     ),
-                    const SizedBox(height: 14),
+
+                    SizedBox(height: 14 * scale),
+
                     Text(
                       'Good help.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.headingFont,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
+                        fontSize: AppFonts.headlineMedium.fontSize,
+                        fontWeight: AppFonts.headlineMedium.fontWeight,
                         color: AppColors.white,
                       ),
                     ),
+
                     Text(
                       'Right at your doorstep.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.headingFont,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
+                        fontSize: AppFonts.headlineSmall.fontSize,
+                        fontWeight: AppFonts.headlineSmall.fontWeight,
                         color: AppColors.white,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
+
+              SizedBox(height: 28 * scale),
+
+              // HEADING
               Text(
                 'How will you use Kaamly?',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.headingFont,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.secondary,
+                  fontSize: AppFonts.titleLarge.fontSize,
+                  fontWeight: AppFonts.titleLarge.fontWeight,
+                  color: textColor,
                 ),
               ),
-              const SizedBox(height: 6),
+
+              SizedBox(height: 6 * scale),
+
               Text(
                 'One app. A better day for everyone.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppFonts.bodyFont,
-                  fontSize: 14,
-                  color: AppColors.lightTextSecondary,
+                  fontSize: AppFonts.bodyMedium.fontSize,
+                  color: secondaryTextColor,
                 ),
               ),
-              const SizedBox(height: 20),
+
+              SizedBox(height: 20 * scale),
+
+              // CUSTOMER ROLE
               Obx(
                 () => GestureDetector(
-                  onTap: () => controller.selectRole('Customer'),
+                  onTap: () {
+                    controller.selectRole('Customer');
+                  },
+
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(16 * scale),
+
                     decoration: BoxDecoration(
                       color: controller.selectedRole.value == 'Customer'
-                          ? AppColors.mint
-                          : AppColors.lightSurface,
+                          ? selectedColor
+                          : surfaceColor,
+
                       borderRadius: BorderRadius.circular(16),
+
                       border: Border.all(
                         color: controller.selectedRole.value == 'Customer'
-                            ? AppColors.primaryLight
-                            : AppColors.lightBorder,
+                            ? primaryColor
+                            : borderColor,
                       ),
                     ),
+
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: EdgeInsets.all(10 * scale),
+
                           decoration: BoxDecoration(
-                            color: AppColors.lightSurface,
+                            color: cardColor,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+
+                          child: Icon(
                             Icons.home_outlined,
-                            size: 24,
-                            color: AppColors.primaryDark,
+                            size: 24 * scale,
+                            color: primaryColor,
                           ),
                         ),
-                        const SizedBox(width: 14),
+
+                        SizedBox(width: 14 * scale),
+
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+
                             children: [
-                              Text(
-                                'Customer',
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.headingFont,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.secondary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
+                              Text('Customer', style: titleStyle),
+
+                              SizedBox(height: 4 * scale),
+
                               Text(
                                 'Find trusted help for your home.',
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.bodyFont,
-                                  fontSize: 12,
-                                  color: AppColors.lightTextSecondary,
-                                ),
+                                style: descriptionStyle,
                               ),
                             ],
                           ),
                         ),
+
                         Icon(
                           controller.selectedRole.value == 'Customer'
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
-                          color: AppColors.primaryDark,
+                          color: primaryColor,
+                          size: 24 * scale,
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+
+              SizedBox(height: 12 * scale),
+
+              // SERVICE PROVIDER ROLE
               Obx(
                 () => GestureDetector(
-                  onTap: () => controller.selectRole('Service Provider'),
+                  onTap: () {
+                    controller.selectRole('Service Provider');
+                  },
+
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(16 * scale),
+
                     decoration: BoxDecoration(
                       color: controller.selectedRole.value == 'Service Provider'
-                          ? AppColors.mint
-                          : AppColors.lightSurface,
+                          ? selectedColor
+                          : surfaceColor,
+
                       borderRadius: BorderRadius.circular(16),
+
                       border: Border.all(
                         color:
                             controller.selectedRole.value == 'Service Provider'
-                            ? AppColors.primaryLight
-                            : AppColors.lightBorder,
+                            ? primaryColor
+                            : borderColor,
                       ),
                     ),
+
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: EdgeInsets.all(10 * scale),
+
                           decoration: BoxDecoration(
-                            color: AppColors.cloud,
+                            color: cardColor,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(
+
+                          child: Icon(
                             Icons.handyman_outlined,
-                            size: 24,
-                            color: AppColors.primaryDark,
+                            size: 24 * scale,
+                            color: primaryColor,
                           ),
                         ),
-                        const SizedBox(width: 14),
+
+                        SizedBox(width: 14 * scale),
+
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+
                             children: [
-                              Text(
-                                'Service provider',
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.headingFont,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.secondary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
+                              Text('Service provider', style: titleStyle),
+
+                              SizedBox(height: 4 * scale),
+
                               Text(
                                 'Offer your services to nearby customers.',
-                                style: const TextStyle(
-                                  fontFamily: AppFonts.bodyFont,
-                                  fontSize: 12,
-                                  color: AppColors.lightTextSecondary,
-                                ),
+                                style: descriptionStyle,
                               ),
                             ],
                           ),
                         ),
+
                         Icon(
                           controller.selectedRole.value == 'Service Provider'
                               ? Icons.check_circle
                               : Icons.radio_button_unchecked,
-                          color: AppColors.primaryDark,
+                          color: primaryColor,
+                          size: 24 * scale,
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+
+              SizedBox(height: 20 * scale),
+
+              // CONTINUE BUTTON
               Obx(
                 () => SizedBox(
                   width: double.infinity,
-                  height: 52,
+                  height: 52 * scale,
+
                   child: ElevatedButton(
-                    onPressed: () => Get.to(() => const CreateAccount()),
+                    onPressed: () {
+                      Get.to(() => const CreateAccount());
+                    },
+
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryDark,
-                      foregroundColor: AppColors.white,
+                      backgroundColor: primaryColor,
+                      foregroundColor: buttonTextColor,
                       elevation: 0,
+
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
+
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
                             'Continue as ${controller.selectedRole.value}',
-                            style: const TextStyle(
-                              fontFamily: AppFonts.headingFont,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.white,
-                            ),
+                            style: AppFonts.button,
                           ),
                         ),
-                        const Icon(Icons.arrow_forward, color: AppColors.mint),
+
+                        const Icon(Icons.arrow_forward),
                       ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+
+              SizedBox(height: 18 * scale),
+
+              // FOOTER
               Center(
                 child: Text(
                   'Find trusted services for your home.',
-                  style: const TextStyle(
+
+                  style: TextStyle(
                     fontFamily: AppFonts.bodyFont,
-                    fontSize: 11,
-                    color: AppColors.lightTextSecondary,
+                    fontSize: AppFonts.caption.fontSize,
+                    color: secondaryTextColor,
                   ),
                 ),
               ),
