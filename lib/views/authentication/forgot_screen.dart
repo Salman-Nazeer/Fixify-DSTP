@@ -387,7 +387,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
                     const SizedBox(height: 8),
 
                     TextField(
-                      textInputAction: TextInputAction.send,
+                      textInputAction: TextInputAction.done,
                       controller: _confirmPasswordController,
                       obscureText: controller.hidePassword.value,
                       style: AppFonts.input,
