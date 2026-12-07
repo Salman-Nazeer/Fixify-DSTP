@@ -33,7 +33,7 @@ class DashboardController extends GetxController {
     try {
       var response = await ApiController().get(url: ApiConstant.services);
 
-      if (response.$1 == 200) {
+      if (response.$1 == 200 || response.$1 == 201) {
         services.value = jsonDecode(response.$2);
 
         filteredServices.value = services.toList();
@@ -68,7 +68,7 @@ class DashboardController extends GetxController {
         isToken: true,
       );
 
-      if (response.$1 == 200) {
+      if (response.$1 == 200 || response.$1 == 201) {
         bookings.value = jsonDecode(response.$2);
       } else {
         Get.snackbar('Error', 'Failed to load bookings');
@@ -231,9 +231,14 @@ class DashboardController extends GetxController {
   }
 
   // Navigate to tracking screen
-  Future<void> trackBookings() async {
-    await Get.to(() => const TrackBookingScreen());
+  Future<void> trackBookings(String bookingId) async {
+    if (bookingId.isEmpty || bookingId == 'null') {
+      Get.snackbar('Error', 'Booking ID not found');
+      return;
+    }
 
-    getBookings();
+    await Get.to(() => TrackBookingScreen(bookingId: bookingId));
+
+    await getBookings();
   }
 }

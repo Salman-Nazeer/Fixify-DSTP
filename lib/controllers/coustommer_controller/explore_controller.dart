@@ -32,8 +32,6 @@ class ExploreController extends GetxController {
         url: ApiConstant.providers,
         isToken: true,
       );
-      print("Provider Status Code: ${response.$1}");
-      print("Provider Response: ${response.$2}");
 
       if (response.$1 == 200 || response.$1 == 201) {
         List data = jsonDecode(response.$2);

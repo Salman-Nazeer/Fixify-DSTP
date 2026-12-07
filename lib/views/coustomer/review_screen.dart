@@ -1,5 +1,4 @@
 import 'package:fixify/app/app_theme.dart';
-import 'package:fixify/controllers/coustommer_controller/trackbooking_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:fixify/constant/colors.dart';
@@ -389,7 +388,12 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                   height: 52,
                   child: ElevatedButton(
                     onPressed: () {
-                      Get.find<TrackBookingController>().submitReview();
+                      Get.snackbar(
+                        'Review submitted',
+                        'Thank you for your feedback',
+                        snackPosition: SnackPosition.BOTTOM,
+                      );
+                      Get.back();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryDark,

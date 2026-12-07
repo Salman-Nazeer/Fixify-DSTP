@@ -1,66 +1,92 @@
 import 'package:fixify/app/app_theme.dart';
+import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:fixify/controllers/coustommer_controller/trackbooking_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
-import 'package:fixify/views/coustomer/review_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:fixify/constant/colors.dart';
 import 'package:get/get.dart';
 
-final TrackBookingController trackBookingController = Get.put(
-  TrackBookingController(),
-);
+class TrackBookingScreen extends StatefulWidget {
+  final String bookingId;
 
-class TrackBookingScreen extends StatelessWidget {
-  const TrackBookingScreen({super.key});
+  const TrackBookingScreen({super.key, required this.bookingId});
+
+  @override
+  State<TrackBookingScreen> createState() => _TrackBookingScreenState();
+}
+
+class _TrackBookingScreenState extends State<TrackBookingScreen> {
+  final TrackBookingController trackBookingController = Get.put(
+    TrackBookingController(),
+  );
+
+  final List<String> bookingSteps = [
+    'Booking requested',
+    'Accepted by provider',
+    'Service in progress',
+    'Service completed',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    trackBookingController.startTracking(widget.bookingId);
+  }
+
+  @override
+  void dispose() {
+    trackBookingController.stopTracking();
+    Get.delete<TrackBookingController>();
+
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.of(context).size;
-    final double width = size.width;
+    double screenWidth = MediaQuery.of(context).size.width;
+    double scale = screenWidth / 390;
 
-    final bool isSmall = width < 360;
-
-    final double horizontalPadding = (width * 0.06)
-        .clamp(16.0, 28.0)
-        .toDouble();
-
-    final Color textColor = AppTheme.primaryTextColor(context);
-    final Color secondaryTextColor = AppTheme.secondaryTextColor(context);
-    final Color surfaceColor = AppTheme.surfaceColor(context);
-    final Color borderColor = AppTheme.borderColor(context);
-    final Color activeColor = AppTheme.isDark(context)
-        ? AppColors.primaryLight
-        : AppColors.primaryDark;
-    final Color pendingColor = AppTheme.isDark(context)
-        ? AppColors.darkCard
-        : AppColors.mint;
+    final textColor = AppTheme.primaryTextColor(context);
+    final secondaryTextColor = AppTheme.secondaryTextColor(context);
+    final surfaceColor = AppTheme.surfaceColor(context);
+    final borderColor = AppTheme.borderColor(context);
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor(context),
 
-      // ---------------- APP BAR ----------------
       appBar: customAppBar(context, title: 'Track booking'),
 
-      // ---------------- MAIN BODY ----------------
-      body: SingleChildScrollView(
-        child: Center(
-          child: SizedBox(
-            width: width < 540 ? width : 540,
+      body: Obx(() {
+        if (trackBookingController.isLoading.value) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primaryDark),
+          );
+        }
+
+        if (trackBookingController.bookingDetails.isEmpty) {
+          return Center(
+            child: Text(
+              trackBookingController.errorMessage.value,
+              style: AppFonts.bodyMedium.copyWith(color: textColor),
+            ),
+          );
+        }
+
+        return SafeArea(
+          child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                12,
-                horizontalPadding,
-                24,
+              padding: EdgeInsets.symmetric(
+                horizontal: 20 * scale,
+                vertical: 12 * scale,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // -------- LIVE UPDATE CARD --------
+                  // LIVE UPDATE CARD
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(isSmall ? 15 : 17),
+                    padding: EdgeInsets.all(17 * scale),
                     decoration: BoxDecoration(
                       color: AppColors.primaryDark,
                       borderRadius: BorderRadius.circular(18),
@@ -68,57 +94,61 @@ class TrackBookingScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // LIVE BADGE
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 10 * scale,
+                            vertical: 6 * scale,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.mint,
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
                                 Icons.circle,
-                                size: 8,
+                                size: 8 * scale,
                                 color: AppColors.primaryDark,
                               ),
-                              SizedBox(width: 6),
+
+                              SizedBox(width: 6 * scale),
+
                               Text(
-                                'LIVE UPDATE',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.bodyFont,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                                trackBookingController.status.value ==
+                                            'completed' ||
+                                        trackBookingController.status.value ==
+                                            'cancelled' ||
+                                        trackBookingController.status.value ==
+                                            'rejected'
+                                    ? 'FINAL STATUS'
+                                    : 'LIVE UPDATE',
+                                style: AppFonts.labelSmall.copyWith(
                                   color: AppColors.primaryDark,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ],
                           ),
                         ),
 
-                        const SizedBox(height: 17),
+                        SizedBox(height: 17 * scale),
 
                         Text(
-                          'Your expert is on the way',
-                          style: TextStyle(
-                            fontFamily: AppFonts.headingFont,
-                            fontSize: isSmall ? 17 : 20,
-                            fontWeight: FontWeight.w700,
+                          trackBookingController.statusMessage.value,
+                          style: AppFonts.titleLarge.copyWith(
                             color: AppColors.white,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
 
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8 * scale),
 
                         Text(
-                          'Arriving at 11:05 am · Updated just now',
-                          style: TextStyle(
-                            fontFamily: AppFonts.bodyFont,
-                            fontSize: isSmall ? 10 : 12,
+                          trackBookingController.errorMessage.value.isNotEmpty
+                              ? trackBookingController.errorMessage.value
+                              : 'Last updated: ${trackBookingController.lastUpdated.value}',
+                          style: AppFonts.bodySmall.copyWith(
                             color: AppColors.mint,
                           ),
                         ),
@@ -126,311 +156,120 @@ class TrackBookingScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 23),
+                  SizedBox(height: 23 * scale),
 
-                  // -------- BOOKING REFERENCE --------
+                  // SERVICE NAME
                   Text(
-                    'Tap & leak repair',
-                    style: TextStyle(
-                      fontFamily: AppFonts.headingFont,
-                      fontSize: isSmall ? 12 : 13,
-                      fontWeight: FontWeight.w600,
+                    trackBookingController.serviceName.value,
+                    style: AppFonts.titleMedium.copyWith(
                       color: textColor,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
 
-                  const SizedBox(height: 27),
+                  SizedBox(height: 27 * scale),
 
-                  // ---------------- BOOKING TIMELINE ----------------
+                  // BOOKING TIMELINE
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: bookingSteps.length,
+                    itemBuilder: (context, index) {
+                      return Obx(() {
+                        bool isCompleted = trackBookingController
+                            .isStepCompleted(index + 1);
 
-                  // -------- STEP 1: BOOKING CONFIRMED --------
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 20,
-                        child: Column(
-                          children: [
-                            Container(
-                              width: 20,
-                              height: 20,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryDark,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.check_rounded,
-                                color: AppColors.white,
-                                size: 13,
-                              ),
-                            ),
-                            Container(
-                              width: 2,
-                              height: 26,
-                              color: AppColors.primaryDark,
-                            ),
-                          ],
-                        ),
-                      ),
+                        bool isEnded =
+                            trackBookingController.status.value ==
+                                'cancelled' ||
+                            trackBookingController.status.value == 'rejected';
 
-                      const SizedBox(width: 13),
-
-                      Expanded(
-                        child: Column(
+                        return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Booking confirmed',
-                              style: TextStyle(
-                                fontFamily: AppFonts.headingFont,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: textColor,
+                            SizedBox(
+                              width: 20 * scale,
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 20 * scale,
+                                    height: 20 * scale,
+                                    decoration: BoxDecoration(
+                                      color: isCompleted
+                                          ? AppColors.primaryDark
+                                          : surfaceColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      isCompleted
+                                          ? Icons.check
+                                          : Icons.access_time,
+                                      size: 13 * scale,
+                                      color: isCompleted
+                                          ? AppColors.white
+                                          : secondaryTextColor,
+                                    ),
+                                  ),
+
+                                  if (index < bookingSteps.length - 1)
+                                    Container(
+                                      width: 2 * scale,
+                                      height: 35 * scale,
+                                      color:
+                                          trackBookingController
+                                              .isStepCompleted(index + 2)
+                                          ? AppColors.primaryDark
+                                          : borderColor,
+                                    ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: 5),
-                            Text(
-                              '19 Nov · 9:30 am',
-                              style: TextStyle(
-                                fontFamily: AppFonts.bodyFont,
-                                fontSize: 12,
-                                color: secondaryTextColor,
+
+                            SizedBox(width: 13 * scale),
+
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    bookingSteps[index],
+                                    style: AppFonts.titleSmall.copyWith(
+                                      color: isCompleted
+                                          ? textColor
+                                          : secondaryTextColor,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+
+                                  SizedBox(height: 5 * scale),
+
+                                  Text(
+                                    isCompleted
+                                        ? 'Confirmed'
+                                        : isEnded
+                                        ? 'Not tracked'
+                                        : 'Waiting',
+                                    style: AppFonts.bodySmall.copyWith(
+                                      color: secondaryTextColor,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
-                        ),
-                      ),
-                    ],
+                        );
+                      });
+                    },
                   ),
 
-                  // -------- STEP 2: ACCEPTED --------
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 20,
-                        child: Column(
-                          children: [
-                            Container(
-                              width: 20,
-                              height: 20,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryDark,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.check_rounded,
-                                color: AppColors.white,
-                                size: 13,
-                              ),
-                            ),
-                            Container(
-                              width: 2,
-                              height: 26,
-                              color: AppColors.primaryDark,
-                            ),
-                          ],
-                        ),
-                      ),
+                  SizedBox(height: 32 * scale),
 
-                      const SizedBox(width: 13),
-
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Accepted by provider',
-                              style: TextStyle(
-                                fontFamily: AppFonts.headingFont,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: textColor,
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              '19 Nov · 9:34 am',
-                              style: TextStyle(
-                                fontFamily: AppFonts.bodyFont,
-                                fontSize: 12,
-                                color: secondaryTextColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // -------- STEP 3: PROVIDER ON THE WAY --------
-                  // Row(
-                  //   crossAxisAlignment: CrossAxisAlignment.start,
-                  //   children: [
-                  //     SizedBox(
-                  //       width: 20,
-                  //       child: Column(
-                  //         children: [
-                  //           Container(
-                  //             width: 20,
-                  //             height: 20,
-                  //             decoration: const BoxDecoration(
-                  //               color: AppColors.primaryDark,
-                  //               shape: BoxShape.circle,
-                  //             ),
-                  //             child: const Icon(
-                  //               Icons.location_on_outlined,
-                  //               color: AppColors.white,
-                  //               size: 14,
-                  //             ),
-                  //           ),
-                  //           Container(width: 2, height: 26, color: borderColor),
-                  //         ],
-                  //       ),
-                  //     ),
-
-                  //     const SizedBox(width: 13),
-
-                  //     Expanded(
-                  //       child: Column(
-                  //         crossAxisAlignment: CrossAxisAlignment.start,
-                  //         children: [
-                  //           Text(
-                  //             'Provider on the way',
-                  //             style: TextStyle(
-                  //               fontFamily: AppFonts.headingFont,
-                  //               fontSize: 14,
-                  //               fontWeight: FontWeight.w700,
-                  //               color: activeColor,
-                  //             ),
-                  //           ),
-                  //           const SizedBox(height: 5),
-                  //           Text(
-                  //             'Arriving in 12 minutes',
-                  //             style: TextStyle(
-                  //               fontFamily: AppFonts.bodyFont,
-                  //               fontSize: 12,
-                  //               color: secondaryTextColor,
-                  //             ),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-
-                  // -------- STEP 4: SERVICE IN PROGRESS --------
-                  // Row(
-                  //   crossAxisAlignment: CrossAxisAlignment.start,
-                  //   children: [
-                  //     SizedBox(
-                  //       width: 20,
-                  //       child: Column(
-                  //         children: [
-                  //           Container(
-                  //             width: 20,
-                  //             height: 20,
-                  //             decoration: BoxDecoration(
-                  //               color: pendingColor,
-                  //               shape: BoxShape.circle,
-                  //             ),
-                  //             child: Icon(
-                  //               Icons.access_time_rounded,
-                  //               color: secondaryTextColor,
-                  //               size: 13,
-                  //             ),
-                  //           ),
-                  //           Container(width: 2, height: 26, color: borderColor),
-                  //         ],
-                  //       ),
-                  //     ),
-
-                  //     const SizedBox(width: 13),
-
-                  //     Expanded(
-                  //       child: Column(
-                  //         crossAxisAlignment: CrossAxisAlignment.start,
-                  //         children: [
-                  //           Text(
-                  //             'Service in progress',
-                  //             style: TextStyle(
-                  //               fontFamily: AppFonts.headingFont,
-                  //               fontSize: 14,
-                  //               fontWeight: FontWeight.w700,
-                  //               color: secondaryTextColor,
-                  //             ),
-                  //           ),
-                  //           const SizedBox(height: 5),
-                  //           Text(
-                  //             'Starts after your expert arrives',
-                  //             style: TextStyle(
-                  //               fontFamily: AppFonts.bodyFont,
-                  //               fontSize: 12,
-                  //               color: secondaryTextColor,
-                  //             ),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-
-                  // -------- STEP 5: SERVICE COMPLETED --------
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 20,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: pendingColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.access_time_rounded,
-                          color: secondaryTextColor,
-                          size: 13,
-                        ),
-                      ),
-
-                      const SizedBox(width: 13),
-
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Service completed',
-                              style: TextStyle(
-                                fontFamily: AppFonts.headingFont,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: secondaryTextColor,
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              "You'll be notified when it's done",
-                              style: TextStyle(
-                                fontFamily: AppFonts.bodyFont,
-                                fontSize: 12,
-                                color: secondaryTextColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // ---------------- PROVIDER CARD ----------------
+                  // PROVIDER DETAILS
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 17,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 15 * scale,
+                      vertical: 17 * scale,
                     ),
                     decoration: BoxDecoration(
                       color: surfaceColor,
@@ -440,93 +279,86 @@ class TrackBookingScreen extends StatelessWidget {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.plumbing_outlined,
-                          color: activeColor,
-                          size: 26,
+                          Icons.handyman_outlined,
+                          color: AppColors.primaryDark,
+                          size: 26 * scale,
                         ),
 
-                        const SizedBox(width: 13),
+                        SizedBox(width: 13 * scale),
 
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Greenline Plumbing',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.headingFont,
-                                  fontSize: isSmall ? 13 : 14,
-                                  fontWeight: FontWeight.w700,
+                                trackBookingController.providerName.value,
+                                style: AppFonts.titleSmall.copyWith(
                                   color: textColor,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
 
-                              const SizedBox(height: 6),
+                              SizedBox(height: 6 * scale),
 
                               Text(
-                                'Verified partner · ★ 4.9',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.bodyFont,
-                                  fontSize: isSmall ? 11 : 12,
+                                trackBookingController.providerExperience.value,
+                                style: AppFonts.bodySmall.copyWith(
                                   color: secondaryTextColor,
                                 ),
                               ),
                             ],
                           ),
                         ),
-
-                        IconButton(
-                          onPressed: () {
-                            // Add provider call functionality.
-                          },
-                          icon: Icon(
-                            Icons.call_outlined,
-                            color: activeColor,
-                            size: 20,
-                          ),
-                        ),
                       ],
                     ),
                   ),
 
-                  // Rate Your Service Button
-                  const SizedBox(height: 16),
-                  Obx(
-                    () => trackBookingController.review.value
-                        ? SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                Get.to(() => const RateYourServiceScreen());
-                              },
-                              icon: const Icon(Icons.star_rounded, size: 20),
-                              label: const Text(
-                                'Leave a Review',
-                                style: TextStyle(
-                                  fontFamily: AppFonts.headingFont,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryDark,
-                                foregroundColor: AppColors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                  SizedBox(height: 16 * scale),
+
+                  // REVIEW BUTTON
+                  if (trackBookingController.review.value)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52 * scale,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          trackBookingController.leaveReview();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryDark,
+                          foregroundColor: AppColors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.star_rounded,
+                              size: 20 * scale,
+                              color: AppColors.white,
+                            ),
+
+                            SizedBox(width: 8 * scale),
+
+                            Text(
+                              'Leave a Review',
+                              style: AppFonts.button.copyWith(
+                                color: AppColors.white,
                               ),
                             ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 }

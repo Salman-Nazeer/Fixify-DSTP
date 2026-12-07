@@ -41,7 +41,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     providerController.getProviderProfile();
   }
 
-  String get _activeService => providerController.serviceName.value.isNotEmpty
+  String get activeService => providerController.serviceName.value.isNotEmpty
       ? providerController.serviceName.value
       : 'No active service';
 
@@ -163,15 +163,17 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Obx(
-                                () => Text(
-                                  providerController.businessName.value,
-                                  style: const TextStyle(
-                                    fontFamily: AppFonts.headingFont,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.white,
-                                  ),
+                              Text(
+                                (authController
+                                            .logInResponse['user']?['name'] ??
+                                        'User')
+                                    .toString()
+                                    .toUpperCase(),
+                                style: const TextStyle(
+                                  fontFamily: AppFonts.headingFont,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.white,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -326,7 +328,6 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     SizedBox(height: 12 * scale),
 
                     // AVAILABILITY TOGGLE
-                    // AVAILABILITY TOGGLE
                     Obx(
                       () => Container(
                         padding: EdgeInsets.symmetric(
@@ -420,12 +421,16 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     ),
                     SizedBox(width: 10 * scale),
                     Expanded(
-                      child: Text(
-                        _activeService,
-                        style: TextStyle(
-                          fontFamily: AppFonts.bodyFont,
-                          fontSize: 14,
-                          color: textColor,
+                      child: Obx(
+                        () => Text(
+                          providerController.serviceName.value.isNotEmpty
+                              ? providerController.serviceName.value
+                              : 'No active service',
+                          style: TextStyle(
+                            fontFamily: AppFonts.bodyFont,
+                            fontSize: 14,
+                            color: textColor,
+                          ),
                         ),
                       ),
                     ),

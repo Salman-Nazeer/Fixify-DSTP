@@ -7,9 +7,6 @@ import 'package:fixify/views/coustomer/provider_details.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-final exploreController = Get.put(ExploreController());
-final providerDetailsController = Get.put(ProviderDetailsController());
-
 class ExploreServicesScreen extends StatefulWidget {
   final String serviceId;
   final String serviceName;
@@ -25,6 +22,8 @@ class ExploreServicesScreen extends StatefulWidget {
 }
 
 class _ExploreServicesScreenState extends State<ExploreServicesScreen> {
+  final providerDetailsController = Get.put(ProviderDetailsController());
+  final exploreController = Get.put(ExploreController());
   @override
   void initState() {
     super.initState();

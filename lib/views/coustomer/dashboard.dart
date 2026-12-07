@@ -6,6 +6,8 @@ import 'package:fixify/controllers/coustommer_controller/dashboard_controller.da
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+final dashboardController = Get.put(DashboardController());
+
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
@@ -14,8 +16,6 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final dashboardController = Get.put(DashboardController());
-
   @override
   void initState() {
     super.initState();
@@ -375,42 +375,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               fontSize: 12,
                             ),
                           ),
+                          SizedBox(height: isSmallScreen ? 6 : 8),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                dashboardController.trackBookings(
+                                  booking['_id'].toString(),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryDark,
+                                foregroundColor: AppColors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Track Booking',
+                                    style: AppFonts.button.copyWith(
+                                      color: AppColors.white,
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: AppColors.mint,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     );
                   },
                 );
               }),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: dashboardController.trackBookings,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryDark,
-                    foregroundColor: AppColors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Track Booking',
-                        style: AppFonts.button.copyWith(color: AppColors.white),
-                      ),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.mint,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
             ],
           ),
         ),

@@ -391,8 +391,18 @@ class _BookingsScreenState extends State<BookingsScreen> {
                         address: _addressController.text,
                       );
 
-                      if (isValid) {
-                        Get.off(() => const TrackBookingScreen());
+                      if (isValid && mounted) {
+                        String bookingId =
+                            bookingController.bookingResponse['_id']
+                                ?.toString() ??
+                            '';
+
+                        if (bookingId.isEmpty) {
+                          Get.snackbar('Error', 'Booking ID not found');
+                          return;
+                        }
+
+                        Get.off(() => TrackBookingScreen(bookingId: bookingId));
                       }
                     },
                     style: ElevatedButton.styleFrom(
@@ -427,48 +437,6 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 ),
 
                 SizedBox(height: 12 * scale),
-
-                // TRACK BOOKING BUTTON
-                Obx(
-                  () => bookingController.isBooked.value
-                      ? SizedBox(
-                          width: double.infinity,
-                          height: 52 * scale,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Get.to(() => const TrackBookingScreen());
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryDark,
-                              foregroundColor: AppColors.white,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 18 * scale,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Track Booking',
-                                  style: AppFonts.button.copyWith(
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 20 * scale,
-                                  color: AppColors.mint,
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : const SizedBox(),
-                ),
               ],
             ),
           ),
