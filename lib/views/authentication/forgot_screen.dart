@@ -113,6 +113,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
               // EMAIL FIELD
               Obx(
                 () => TextField(
+                  textInputAction: TextInputAction.done,
                   controller: _emailController,
 
                   readOnly:
@@ -294,6 +295,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
 
                     TextField(
                       controller: _tokenController,
+                      textInputAction: TextInputAction.next,
 
                       decoration: InputDecoration(
                         hintText: 'Paste token from email',
@@ -324,6 +326,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
                     const SizedBox(height: 8),
 
                     TextField(
+                      textInputAction: TextInputAction.done,
                       controller: _passwordController,
                       obscureText: controller.hidePassword.value,
                       style: AppFonts.input,
@@ -384,6 +387,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
                     const SizedBox(height: 8),
 
                     TextField(
+                      textInputAction: TextInputAction.done,
                       controller: _confirmPasswordController,
                       obscureText: controller.hidePassword.value,
                       style: AppFonts.input,
