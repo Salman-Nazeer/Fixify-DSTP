@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "251347981687",
+    "project_id": "kammlay",
+    "storage_bucket": "kammlay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:251347981687:android:6a2a450de9e3d2d1d97d72",
+        "android_client_info": {
+          "package_name": "com.fixify.app.fixify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCILX0XYDOD7wL5pD-6ocjYcfPtJAX79qg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
