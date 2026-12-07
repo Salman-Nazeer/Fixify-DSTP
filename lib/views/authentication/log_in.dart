@@ -119,7 +119,7 @@ class _LogInState extends State<LogIn> {
               Obx(
                 () => TextField(
                   controller: _passwordController,
-                  obscureText: controller.isObscured.value,
+                  obscureText: authController.isObscured.value,
                   style: AppFonts.input,
                   decoration: InputDecoration(
                     hintText: 'Enter password',
@@ -135,9 +135,9 @@ class _LogInState extends State<LogIn> {
                       color: AppColors.lightTextSecondary,
                     ),
                     suffixIcon: IconButton(
-                      onPressed: controller.changeObscured,
+                      onPressed: authController.changeObscured,
                       icon: Icon(
-                        controller.isObscured.value
+                        authController.isObscured.value
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         color: AppColors.lightTextSecondary,

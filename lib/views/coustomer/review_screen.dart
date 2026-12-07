@@ -1,23 +1,37 @@
 import 'package:fixify/app/app_theme.dart';
+import 'package:fixify/controllers/coustommer_controller/review_controller.dart';
 import 'package:fixify/views/coustomeWidgts/app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:fixify/constant/colors.dart';
 import 'package:fixify/constant/fontsapp.dart';
 import 'package:get/get.dart';
 
+final ReviewController controller = Get.put(ReviewController());
+
 class RateYourServiceScreen extends StatefulWidget {
-  const RateYourServiceScreen({super.key});
+  final String bookingId;
+  final String serviceName;
+  final String providerName;
+
+  const RateYourServiceScreen({
+    super.key,
+    required this.bookingId,
+    required this.serviceName,
+    required this.providerName,
+  });
 
   @override
   State<RateYourServiceScreen> createState() => _RateYourServiceScreenState();
 }
 
 class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
-  int selectedRating = 5;
-
-  final Set<String> selectedTags = {'On time', 'Professional'};
-
   final TextEditingController reviewController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    controller.resetReview();
+  }
 
   @override
   void dispose() {
@@ -114,7 +128,7 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                   const SizedBox(height: 9),
 
                   Text(
-                    'Tap & leak repair · Greenline Plumbing',
+                    '${widget.serviceName} · ${widget.providerName}',
                     style: TextStyle(
                       fontFamily: AppFonts.bodyFont,
                       fontSize: isSmall ? 12 : 14,
@@ -122,63 +136,36 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 4),
-
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 18),
 
                   // ---------------- STAR RATING ----------------
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      for (var index = 0; index < 5; index++)
-                        InkWell(
-                          onTap: () {
-                            setState(() {
-                              selectedRating = index + 1;
-                            });
-                          },
-                          customBorder: const CircleBorder(),
-                          child: SizedBox(
-                            width: 42,
-                            height: 42,
-                            child: Center(
-                              child: Icon(
-                                index < selectedRating
-                                    ? Icons.star_rounded
-                                    : Icons.star_outline_rounded,
-                                size: isSmall ? 31 : 35,
-                                color: accentColor,
+                  Obx(
+                    () => Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        for (var index = 0; index < 5; index++)
+                          InkWell(
+                            onTap: () {
+                              controller.changeRating(index + 1);
+                            },
+                            customBorder: const CircleBorder(),
+                            child: SizedBox(
+                              width: 42,
+                              height: 42,
+                              child: Center(
+                                child: Icon(
+                                  index < controller.selectedRating.value
+                                      ? Icons.star_rounded
+                                      : Icons.star_outline_rounded,
+                                  size: isSmall ? 31 : 35,
+                                  color: accentColor,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // -------- RATING MESSAGE --------
-                  Center(
-                    child: Text(
-                      selectedRating == 5
-                          ? 'Excellent! That made our day.'
-                          : selectedRating == 4
-                          ? 'Great! Thanks for your feedback.'
-                          : selectedRating == 3
-                          ? 'Thanks for sharing your thoughts.'
-                          : selectedRating == 2
-                          ? 'We can do better.'
-                          : 'Sorry to hear that.',
-                      style: TextStyle(
-                        fontFamily: AppFonts.bodyFont,
-                        fontSize: isSmall ? 12 : 14,
-                        fontWeight: FontWeight.w500,
-                        color: accentColor,
-                      ),
-                      textAlign: TextAlign.center,
+                      ],
                     ),
                   ),
-
                   const SizedBox(height: 31),
 
                   // ---------------- FEEDBACK TAGS ----------------
@@ -194,127 +181,126 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
 
                   const SizedBox(height: 12),
 
-                  Row(
-                    children: [
-                      // -------- ON TIME --------
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              if (selectedTags.contains('On time')) {
-                                selectedTags.remove('On time');
-                              } else {
-                                selectedTags.add('On time');
-                              }
-                            });
-                          },
-                          child: Container(
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selectedTags.contains('On time')
-                                  ? AppColors.mint
-                                  : surfaceColor,
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(color: borderColor),
-                            ),
-                            child: Text(
-                              'On time',
-                              style: TextStyle(
-                                fontFamily: AppFonts.bodyFont,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: selectedTags.contains('On time')
-                                    ? AppColors.primaryDark
-                                    : textColor,
+                  Obx(
+                    () => Row(
+                      children: [
+                        // -------- ON TIME --------
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              controller.selectTag('On time');
+                            },
+                            child: Container(
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color:
+                                    controller.selectedTags.contains('On time')
+                                    ? AppColors.mint
+                                    : surfaceColor,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: borderColor),
+                              ),
+                              child: Text(
+                                'On time',
+                                style: TextStyle(
+                                  fontFamily: AppFonts.bodyFont,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      controller.selectedTags.contains(
+                                        'On time',
+                                      )
+                                      ? AppColors.primaryDark
+                                      : textColor,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
 
-                      const SizedBox(width: 8),
+                        const SizedBox(width: 8),
 
-                      // -------- PROFESSIONAL --------
-                      Expanded(
-                        flex: 2,
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              if (selectedTags.contains('Professional')) {
-                                selectedTags.remove('Professional');
-                              } else {
-                                selectedTags.add('Professional');
-                              }
-                            });
-                          },
-                          child: Container(
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selectedTags.contains('Professional')
-                                  ? AppColors.mint
-                                  : surfaceColor,
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(color: borderColor),
-                            ),
-                            child: Text(
-                              'Professional',
-                              style: TextStyle(
-                                fontFamily: AppFonts.bodyFont,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: selectedTags.contains('Professional')
-                                    ? AppColors.primaryDark
-                                    : textColor,
+                        // -------- PROFESSIONAL --------
+                        Expanded(
+                          flex: 2,
+                          child: GestureDetector(
+                            onTap: () {
+                              controller.selectTag('Professional');
+                            },
+                            child: Container(
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color:
+                                    controller.selectedTags.contains(
+                                      'Professional',
+                                    )
+                                    ? AppColors.mint
+                                    : surfaceColor,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: borderColor),
+                              ),
+                              child: Text(
+                                'Professional',
+                                style: TextStyle(
+                                  fontFamily: AppFonts.bodyFont,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      controller.selectedTags.contains(
+                                        'Professional',
+                                      )
+                                      ? AppColors.primaryDark
+                                      : textColor,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
 
-                      const SizedBox(width: 8),
+                        const SizedBox(width: 8),
 
-                      // -------- TIDY WORK --------
-                      Expanded(
-                        flex: 2,
-                        child: GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              if (selectedTags.contains('Tidy work')) {
-                                selectedTags.remove('Tidy work');
-                              } else {
-                                selectedTags.add('Tidy work');
-                              }
-                            });
-                          },
-                          child: Container(
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selectedTags.contains('Tidy work')
-                                  ? AppColors.mint
-                                  : surfaceColor,
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(color: borderColor),
-                            ),
-                            child: Text(
-                              'Tidy work',
-                              style: TextStyle(
-                                fontFamily: AppFonts.bodyFont,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: selectedTags.contains('Tidy work')
-                                    ? AppColors.primaryDark
-                                    : textColor,
+                        // -------- TIDY WORK --------
+                        Expanded(
+                          flex: 2,
+                          child: GestureDetector(
+                            onTap: () {
+                              controller.selectTag('Tidy work');
+                            },
+                            child: Container(
+                              height: 32,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color:
+                                    controller.selectedTags.contains(
+                                      'Tidy work',
+                                    )
+                                    ? AppColors.mint
+                                    : surfaceColor,
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(color: borderColor),
+                              ),
+                              child: Text(
+                                'Tidy work',
+                                style: TextStyle(
+                                  fontFamily: AppFonts.bodyFont,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      controller.selectedTags.contains(
+                                        'Tidy work',
+                                      )
+                                      ? AppColors.primaryDark
+                                      : textColor,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-
                   const SizedBox(height: 25),
 
                   // ---------------- REVIEW FIELD ----------------
@@ -386,41 +372,60 @@ class _RateYourServiceScreenState extends State<RateYourServiceScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   height: 52,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Get.snackbar(
-                        'Review submitted',
-                        'Thank you for your feedback',
-                        snackPosition: SnackPosition.BOTTOM,
-                      );
-                      Get.back();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryDark,
-                      foregroundColor: AppColors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  child: Obx(
+                    () => ElevatedButton(
+                      onPressed:
+                          controller.isLoading.value ||
+                              controller.isSubmitted.value
+                          ? null
+                          : () async {
+                              bool isSuccess = await controller.submitReview(
+                                bookingId: widget.bookingId,
+                                comment: reviewController.text,
+                              );
+
+                              if (isSuccess && mounted) {
+                                Get.back(result: true);
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryDark,
+                        foregroundColor: AppColors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Submit review & feedback',
-                          style: TextStyle(
-                            fontFamily: AppFonts.headingFont,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 21,
-                          color: AppColors.mint,
-                        ),
-                      ],
+                      child: controller.isLoading.value
+                          ? const Center(
+                              child: SizedBox(
+                                height: 22,
+                                width: 22,
+                                child: CircularProgressIndicator(
+                                  color: AppColors.white,
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : const Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Submit review & feedback',
+                                  style: TextStyle(
+                                    fontFamily: AppFonts.headingFont,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 21,
+                                  color: AppColors.mint,
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                 ),

@@ -209,9 +209,19 @@ class TrackBookingController extends GetxController {
   }
 
   // Navigate to review screen
-  void leaveReview() {
+  Future<void> leaveReview() async {
     if (review.value) {
-      Get.to(() => const RateYourServiceScreen());
+      var result = await Get.to(
+        () => RateYourServiceScreen(
+          bookingId: bookingId,
+          serviceName: serviceName.value,
+          providerName: providerName.value,
+        ),
+      );
+
+      if (result == true && !isClosed) {
+        review.value = false;
+      }
     }
   }
 

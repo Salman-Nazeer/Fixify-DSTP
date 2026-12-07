@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:fixify/constant/api_constant.dart';
 import 'package:fixify/controllers/api_controller.dart';
+import 'package:fixify/views/provider/provider_reviews_screen.dart';
 import 'package:get/get.dart';
 
 class ProviderDashboardController extends GetxController {
@@ -297,5 +298,20 @@ class ProviderDashboardController extends GetxController {
 
     return '${date.day}/${date.month}/${date.year}'
         ' · $hour:$minute $period';
+  }
+
+  Future<void> showReviews() async {
+    String providerId = profile['_id']?.toString() ?? '';
+
+    if (providerId.isEmpty) {
+      Get.snackbar('Error', 'Provider ID not found');
+      return;
+    }
+
+    await Get.to(() => ProviderReviewsScreen(providerId: providerId));
+
+    if (!isClosed) {
+      await getReviews();
+    }
   }
 }

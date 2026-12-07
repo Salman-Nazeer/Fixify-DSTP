@@ -38,17 +38,20 @@ class ApiController {
   // ************************** POST
   Future<(int, String)> post({
     required String url,
-    required Map<String, String> body,
+    required Map<String, dynamic> body,
     bool isToken = false,
   }) async {
     try {
       var myheader = {'Content-Type': 'application/json'};
+
       if (isToken) {
         String token = await reteriveToken();
+
         myheader.addAll({'Authorization': 'Bearer $token'});
       }
 
       var myBody = jsonEncode(body);
+
       Uri uri = Uri.parse(url);
 
       var response = await http.post(uri, headers: myheader, body: myBody);

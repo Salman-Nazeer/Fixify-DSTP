@@ -68,7 +68,7 @@ class DashboardController extends GetxController {
         isToken: true,
       );
 
-      if (response.$1 == 200 || response.$1 == 201) {
+      if (response.$1 == 200) {
         bookings.value = jsonDecode(response.$2);
       } else {
         Get.snackbar('Error', 'Failed to load bookings');

@@ -22,8 +22,10 @@ class ExploreServicesScreen extends StatefulWidget {
 }
 
 class _ExploreServicesScreenState extends State<ExploreServicesScreen> {
+  
   final providerDetailsController = Get.put(ProviderDetailsController());
   final exploreController = Get.put(ExploreController());
+
   @override
   void initState() {
     super.initState();

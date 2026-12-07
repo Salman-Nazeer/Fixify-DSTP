@@ -180,49 +180,67 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                   children: [
                     // CUSTOMER RATING CARD
                     Expanded(
-                      child: Container(
-                        height: 110 * scale,
-                        padding: EdgeInsets.all(16 * scale),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryDark,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
+                      child: GestureDetector(
+                        onTap: () {
+                          dashboardController.showReviews();
+                        },
 
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'CUSTOMER RATING',
-                              style: TextStyle(
-                                color: AppColors.mint,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
+                        child: Container(
+                          height: 110 * scale,
+                          padding: EdgeInsets.all(16 * scale),
+
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryDark,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'CUSTOMER RATING',
+                                      style: TextStyle(
+                                        color: AppColors.mint,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 11,
+                                    color: AppColors.mint,
+                                  ),
+                                ],
                               ),
-                            ),
 
-                            const Spacer(),
+                              const Spacer(),
 
-                            Text(
-                              dashboardController.rating.value,
-                              style: const TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.white,
+                              Text(
+                                dashboardController.rating.value,
+                                style: const TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.white,
+                                ),
                               ),
-                            ),
 
-                            Text(
-                              '${dashboardController.reviewCount.value} reviews',
-                              style: const TextStyle(
-                                fontSize: 9,
-                                color: AppColors.mint,
+                              Text(
+                                '${dashboardController.reviewCount.value} reviews',
+                                style: const TextStyle(
+                                  fontSize: 9,
+                                  color: AppColors.mint,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-
                     const SizedBox(width: 12),
 
                     // COMPLETED JOBS CARD
